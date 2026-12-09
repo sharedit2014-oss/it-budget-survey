@@ -1,0 +1,1 @@
+{"name":"sharedit-survey-2027","version":"1.0.0","private":true,"type":"module","engines":{"node":"24.x"},"scripts":{"test":"node --test","setup:sheets":"node --env-file=.env.local scripts/setup.mjs","export:csv":"node --env-file=.env.local scripts/export.mjs"}}

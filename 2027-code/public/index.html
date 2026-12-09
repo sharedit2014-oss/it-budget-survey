@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<title>쉐어드IT 2027 기업 IT 예산 설문</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" media="print" onload="this.media='all'">
+<style>
+:root{--brand:#0084c9;--deep:#00669d;--navy:#10243c;--mid:#455d74;--muted:#62768a;--edge:#dce7f1;--mist:#f2f7fb;--light:#eaf6ff;--paper:#fff;--orange:#bd5419;--width:1160px}
+*{box-sizing:border-box}body{margin:0;color:var(--navy);background:#f8fafc;overflow-wrap:anywhere;font:1.0625rem/1.65 Pretendard,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all}button,input{font:inherit}button{cursor:pointer}a{color:var(--deep)}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #1098ea;outline-offset:3px}h1,h2,h3,p{margin:0}h1,h2,h3{word-break:keep-all;line-height:1.22;letter-spacing:-.036em}h2{font-size:clamp(1.75rem,4.3vw,2.375rem)}h3{font-size:21px}.container{width:min(var(--width),calc(100% - 48px));margin:auto}.top{border-bottom:1px solid var(--edge);background:white}.top-inner{height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px}.logotype{display:block;width:154px;height:auto}.top-label{color:var(--mid);font-weight:680;font-size:.9375rem}.app{min-height:45vh}.hero{background:linear-gradient(153deg,#fff 5%,#f4faff 55%,#e7f2fd);border-bottom:1px solid var(--edge)}.hero-in{display:grid;grid-template-columns:1fr .87fr;gap:clamp(20px,5vw,70px);align-items:center;padding:clamp(45px,8vw,105px) 0}.eyebrow{font-size:15px;font-weight:800;color:var(--deep);margin-bottom:14px}.hero h1{font-size:clamp(38px,5.3vw,70px);letter-spacing:-.063em;line-height:1.12}.hero h1 span{color:var(--deep)}.intro-copy{color:var(--mid);max-width:35em;margin:20px 0 24px;font-size:1.125rem}.facts{display:flex;flex-wrap:wrap;gap:7px 18px;color:var(--mid);font-size:.9375rem;padding:0;list-style:none;margin:18px 0 0}.facts li::before{content:'✓';margin-right:6px;color:var(--deep);font-weight:800}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px}.btn{border:1px solid var(--deep);border-radius:10px;background:var(--deep);color:white;font-weight:750;min-height:48px;padding:9px 17px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn:hover{background:#014d79}.btn.secondary{background:white;color:var(--deep);border-color:#b3cfdf}.btn.secondary:hover,.chip:hover{background:var(--light)}.btn:disabled{cursor:default;background:#e7edf3;border-color:#e7edf3;color:#617285}.text-btn{border:0;background:none;color:var(--deep);padding:3px 0;font-weight:700;text-decoration:underline;text-underline-offset:3px}.map-panel,.panel,.sponsor-card,.step-card{background:white;border:1px solid var(--edge);border-radius:18px}.map-panel{padding:20px;box-shadow:0 18px 52px #23456812}.map-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.map-head p{font-size:.9375rem;color:var(--muted)}.map-head strong{color:var(--deep)}.map{padding:7px 5px 0 32px;position:relative}.plot{position:relative;height:clamp(208px,25vw,300px);background:linear-gradient(90deg,#f2f7fd 1px,transparent 1px),linear-gradient(#e0eaf4 1px,transparent 1px),#f4f9ff;background-size:20% 20%;border-radius:9px;border:1px solid #cadfed;isolation:isolate;margin:0 6px 8px 0}.line-x,.line-y{position:absolute;background:#91a9bd;z-index:1}.line-x{width:1px;height:100%;top:0}.line-y{height:1px;width:100%;left:0}.dot{position:absolute;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;background:#697f973e;z-index:2}.dot.mine{width:15px;height:15px;background:var(--brand);border:3px solid white;box-shadow:0 0 0 2px var(--deep);z-index:3}.axis-y{position:absolute;left:0;top:50%;writing-mode:vertical-rl;transform:translateY(-62%) rotate(180deg);font-size:.9375rem;font-weight:700;color:var(--mid)}.axis-x{text-align:center;font-size:.9375rem;font-weight:700;color:var(--mid)}.axis-label{position:absolute;font-size:.9375rem;color:#63758a}.axis-label.tr{right:7px;top:4px}.axis-label.bl{left:7px;bottom:4px}.map-note{font-size:.9375rem;color:var(--muted);margin-top:7px}.sections{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:25px 0 42px}.section-tile{border:1px solid var(--edge);border-radius:9px;background:white;padding:12px 15px;font-weight:650}.section-tile small{display:block;color:var(--deep);font-size:.9375rem}.narrow{width:min(760px,calc(100% - 36px));margin:38px auto 64px}.step-head{display:flex;justify-content:space-between;align-items:center;color:var(--mid);font-weight:700;gap:12px;font-size:.9375rem}.progress{height:7px;background:#dfeaf3;border-radius:12px;margin:12px 0 20px;overflow:hidden}.progress i{display:block;background:var(--brand);height:100%;border-radius:12px}.step-card{padding:clamp(20px,4vw,40px)}.q-meta{font-size:.9375rem;font-weight:800;color:var(--deep);margin-bottom:6px}.intro-small{margin:10px 0 17px;color:var(--mid)}.option-stack{display:grid;gap:8px;margin-top:20px}.option{min-height:48px;width:100%;border:1px solid #cbdbea;border-radius:9px;background:white;color:var(--navy);padding:12px 15px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:9px;font-weight:650}.option:hover{border-color:var(--brand);background:#f8fcff}.option[aria-pressed=true],.chip[aria-pressed=true]{border-color:var(--deep);background:var(--light);color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep)}.option-mark{width:17px;height:17px;border:1px solid #94acc2;border-radius:50%;flex:none}.multi .option-mark{border-radius:4px}.option[aria-pressed=true] .option-mark{border:5px solid var(--deep);background:white}.field{display:flex;flex-direction:column;gap:6px;margin-top:12px;color:var(--navy);font-weight:650}.field input{width:100%;padding:9px 11px;min-height:44px;border:1px solid #b9cbdc;border-radius:8px;background:white;color:var(--navy)}.chips{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}.chip{border:1px solid #cbdbea;padding:6px 9px;min-height:44px;border-radius:8px;background:white;color:var(--navy);font-size:.9375rem;font-weight:650}.alloc{display:grid;gap:10px;margin:16px 0}.alloc-row{display:grid;grid-template-columns:minmax(116px,1fr) minmax(110px,1fr) 41px;align-items:center;gap:10px;font-size:.9375rem}.alloc input{accent-color:var(--deep);width:100%}.alloc-count{font-weight:800;color:var(--deep)}.grids{display:grid;gap:10px;margin:14px 0}.grid-row{padding:12px;background:#f5f9fd;border-radius:9px;border:1px solid #e2edf6}.grid-row .chip{font-size:.9375rem}.step-actions{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:21px}.error{color:#9e3221;font-weight:700;margin:9px 0 0}.step-card fieldset{padding:0;margin:15px 0;border:0;min-width:0}.step-card legend{font-weight:750}.contact-grid,.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.form-divider{padding-top:16px;margin-top:22px;border-top:1px solid var(--edge)}.results{padding:31px 0 48px}.result-hero{display:grid;grid-template-columns:.78fr 1.22fr;gap:18px;margin-bottom:17px}.result-type{background:#0e3454;color:white;padding:25px 27px;border-radius:18px}.result-type .eyebrow{color:#7dcfff}.result-type h1{font-size:clamp(30px,4.4vw,49px);margin-bottom:9px}.result-type p{color:#d5e7f8}.scores{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:20px}.scores article{padding:11px;border:1px solid #4e6e87;border-radius:10px}.scores b{display:block;color:#fff;font-size:32px}.result-map .map{margin-top:10px}.result-section{margin:16px 0}.panel{padding:17px}.panel h3{margin-bottom:9px}.panel p,.faq p{color:var(--mid)}.metric{display:block;color:var(--deep);font-size:28px;font-weight:800}.meters{display:grid;gap:8px;margin-top:9px}.meters .meter{display:grid;grid-template-columns:minmax(96px,1.15fr) 1fr auto;gap:7px;align-items:center;font-size:.9375rem}.meter .bars{display:grid;gap:2px}.meter .bars i{display:block;height:5px;background:var(--brand);border-radius:3px}.meter .bars i.peer{background:#87a6bf}.cloud{display:flex;align-items:center;flex-wrap:wrap;gap:9px 14px;margin-top:10px}.cloud .own{color:var(--deep);font-weight:800}.detail-grid .panel{min-width:0}.faq details{padding:9px 0;border-bottom:1px solid var(--edge)}.faq summary{cursor:pointer;font-weight:700}.faq .marked{color:var(--deep);font-weight:750}.empty{font-size:.9375rem;color:var(--muted)}.gift{padding:20px;margin:22px 0 15px;background:#e9f5ff;border:1px solid #c8e4f8;border-radius:15px}.gift h3,.sponsor-card h3{margin-bottom:5px}.gift p+p{margin-top:6px}.sponsor-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.sponsor-card{padding:17px}.sponsor-card small{display:block;color:var(--muted);margin:7px 0 10px}.sponsor-card img{width:124px;height:34px;object-fit:contain;object-position:left;margin-bottom:8px}.interest{display:inline-flex;border-radius:6px;background:var(--light);color:var(--deep);font-size:.9375rem;font-weight:800;padding:3px 6px;margin-bottom:7px}.pre{white-space:pre-line}.footer{background:#f1f4f7;border-top:1px solid var(--edge);padding:23px 0;color:#46586b;text-align:center;font-size:.9375rem}.footer .desc{margin-bottom:10px}.footer .details{border-top:1px solid #dbe4ee;padding-top:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:3px 12px}.footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 13px;margin:5px 0 10px}.footer a{text-underline-offset:2px}
+@media(max-width:720px){.container{width:calc(100% - 32px)}.top-inner{height:62px}.top-label{font-size:.9375rem;text-align:right}.logotype{width:120px}.hero-in,.result-hero{grid-template-columns:1fr}.hero-in{padding:35px 0}.sections{grid-template-columns:repeat(2,1fr)}.contact-grid,.detail-grid{grid-template-columns:1fr;gap:11px}.sponsor-grid{grid-template-columns:1fr}.plot{height:213px}.alloc-row{gap:6px;grid-template-columns:minmax(105px,1.12fr) minmax(82px,1fr) 36px}.step-card{padding:16px}.meter{gap:4px}.app{min-height:35vh}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.count-copy{color:var(--mid);margin-bottom:12px}.count-copy strong{color:var(--deep)}.status-message{font-weight:750;color:var(--deep);margin:8px 0}
+.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.metric-grid .panel{padding:20px}.metric-grid .panel h3{line-height:1.45}
+.type-cta{margin-top:16px}.type-cta .btn{background:#f7fcff;color:var(--deep);border-color:#c6e4f6}.type-cta .btn:hover{background:#e9f7ff}
+.result-next{margin:24px 0 0;padding:24px;border-radius:14px;background:var(--light);text-align:center}.result-next .btn{min-height:54px;font-size:1.125rem}
+.sponsors-page h1{font-size:clamp(2rem,5vw,3.125rem)}.sponsor-grid{align-items:stretch;gap:16px}
+.sponsor-card{display:flex;flex-direction:column;padding:15px;gap:12px}.sponsor-card.completed{background:#f7fafc;border-color:#d7e3ee}.sponsor-logo{display:grid;place-items:center;min-height:64px;text-align:center;color:var(--navy);font-size:1.25rem;padding:4px 7px}
+.sponsor-logo img{margin:0;width:auto;height:48px;max-width:200px;object-fit:contain}.intro-logo{place-items:start;text-align:left;margin-bottom:12px}
+.sponsor-content{display:flex;flex:1;flex-direction:column;align-items:flex-start;border-radius:12px;padding:16px;background:#f2f8fd;gap:7px}.sponsor-card.completed .sponsor-content{background:#eef3f7}.sponsor-content p{color:var(--mid)}.sponsor-content small{margin:0;color:var(--mid);font-size:.9375rem}.sponsor-content .interest{margin:0;padding:2px 8px;background:#daeefd}
+.sponsor-actions{margin-top:auto;width:100%;padding-top:8px}.sponsor-actions .btn{display:flex;width:100%}.done-tag{display:inline-flex;background:#e2edf5;color:#284960;border-radius:7px;padding:7px 13px;font-weight:750}.return-row{margin:20px 0 0}
+.consent-item,.contact-summary{border:1px solid var(--edge)!important;background:#f5f9fd;border-radius:12px;padding:14px!important;margin:12px 0 16px!important}.consent-item legend{padding:0 7px}.consent-item summary{color:var(--deep);cursor:pointer;font-weight:720;margin-top:6px}
+.check-line,.radio-choices label{display:flex;align-items:flex-start;gap:8px;font-weight:680;cursor:pointer;min-height:44px;padding:7px 0}
+.check-line input,.radio-choices input{width:20px;height:20px;flex:none;accent-color:var(--deep);margin:4px 0 0}.radio-choices{display:flex;gap:18px;margin-top:8px}.radio-choices label{min-width:70px}
+.policy-lines{padding-inline-start:22px;margin:9px 0 0;color:var(--mid);font-size:1rem;line-height:1.7}.policy-lines li+li{margin-top:5px}.policy-summary{color:var(--deep);font-weight:680}.contact-summary dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;margin:0 0 8px}.contact-summary dt{font-weight:750}.contact-summary dd{margin:0;color:var(--mid);overflow-wrap:anywhere}
+.option,.field input{font-size:1.0625rem}.grid-row .chip,.chip,.alloc-row,.meter{font-size:1rem}.alloc-row input[type=range]{min-height:44px}
+.error:empty{display:none}.form-divider{margin-top:28px;padding-top:22px}.step-card fieldset{margin-block:18px}.button-row{display:flex;gap:8px}
+@media(max-width:720px){.metric-grid,.contact-summary dl{grid-template-columns:1fr}.top-label{font-size:.9375rem}.top-inner{min-height:68px;height:auto;padding-block:10px}.step-card{padding:18px}.step-head{align-items:flex-start}.step-head span:last-child{white-space:nowrap}.hero h1{font-size:clamp(2.1rem,8vw,3rem)}.meter{grid-template-columns:minmax(0,1.15fr) minmax(44px,.75fr) auto}.result-next{padding:17px}.result-next .btn{width:100%}.step-actions .btn{white-space:normal}.policy-lines{padding-inline-start:18px}}
+@media(max-width:390px){.grid-row .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.alloc-row{grid-template-columns:minmax(116px,1.2fr) minmax(44px,1fr) 40px}.sponsor-content{padding:13px}.top-label{font-size:.9375rem}}
+.survey-period{display:flex;align-items:flex-start;gap:.65rem;margin:0 0 1.15rem;color:var(--deep);font-size:clamp(1.125rem,2.1vw,1.375rem);line-height:1.5}
+.survey-period span{flex:none;line-height:1.5}.survey-period strong{font-weight:810}
+.analysis-dialog{position:fixed;inset:0;width:min(420px,calc(100% - 32px));margin:auto;border:1px solid #bad7e9;border-radius:22px;padding:2rem 1.35rem;text-align:center;color:var(--navy);background:#fff;box-shadow:0 24px 90px #0d2e4c40}
+.analysis-dialog::backdrop{background:#0e254b85}.analysis-dialog p{margin:.6rem auto 0;color:var(--mid);font-size:1.0625rem}
+.analysis-spinner{display:block;margin:0 auto 1.1rem;width:42px;height:42px;border:4px solid #d9edf9;border-top-color:var(--brand);border-radius:50%;animation:analysis-spin .8s linear infinite}
+@keyframes analysis-spin{to{transform:rotate(360deg)}}
+.gift-ticket{--caramel:#C8873A;--prize-ink:#6B3E12;--ticket-edge:#F1D9B5;--cut:36%;--ticket-bg:#FFF6EA;background:var(--ticket-bg);border:1px solid var(--ticket-edge);border-radius:20px;margin:21px 0 25px;color:var(--prize-ink);overflow:hidden}
+.ticket-body{display:grid;grid-template-columns:minmax(0,36fr) minmax(0,64fr);position:relative}
+.ticket-body::before,.ticket-body::after{content:"";width:19px;height:19px;border-radius:50%;position:absolute;left:var(--cut);background:#f8fafc;border:1px solid var(--ticket-edge);z-index:2;transform:translateX(-50%)}
+.ticket-body::before{top:-11px}.ticket-body::after{bottom:-11px}
+.ticket-visual{position:relative;min-height:280px;display:grid;place-items:center;isolation:isolate}
+.ticket-ribbon{position:absolute;top:0;left:0;z-index:3;background:#94561c;color:#fff;padding:.48rem .95rem;font-size:1rem;font-weight:750;border-end-end-radius:12px}
+.ticket-ribbon b{font-size:1.25rem}.gift-halo{display:grid;place-items:center;position:relative;width:202px;height:202px;border-radius:50%;background:radial-gradient(circle,#fff 22%,#fff2e0 62%,#F7E2C3 100%);isolation:isolate}
+.gift-halo::before{content:"";position:absolute;width:94px;height:13px;bottom:24px;background:#7c4c2527;filter:blur(5px);border-radius:50%}
+.gift-halo img{position:absolute;z-index:1;left:50%;top:50%;translate:-50% -50%;display:block;width:258px;max-width:none;height:auto;clip-path:circle(100px at center);mix-blend-mode:multiply;animation:gift-appear .6s ease both}
+.spark{font-size:19px;position:absolute;z-index:2;color:#a66e34;animation:gift-glimmer 4s ease-in-out infinite}
+.spark:nth-child(1){left:-.35em;top:17%}.spark:nth-child(2){right:-.35em;top:23%;animation-delay:.7s}.spark:nth-child(3){right:-.1em;bottom:16%;animation-delay:1.2s}.spark:nth-child(4){left:.12em;bottom:23%;animation-delay:1.7s}.spark:nth-child(5){right:14%;top:6%;color:#d5a756;animation-delay:2.2s}
+@keyframes gift-appear{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes gift-glimmer{50%{opacity:.44}}
+.ticket-copy{position:relative;display:flex;flex-direction:column;justify-content:center;border-left:1px dashed #dfb780;padding:clamp(1.3rem,4vw,3.4rem)}
+.ticket-kicker{color:#8d5521;font-size:1rem;font-weight:780;margin-bottom:.35rem}.ticket-copy h2{font-size:clamp(1.7rem,3.3vw,2.2rem);line-height:1.2;color:var(--prize-ink);margin-bottom:.58rem}
+.ticket-product{font-weight:780;font-size:1.125rem}.ticket-type{color:#65636a;font-size:.9375rem}
+.ticket-announcement{align-self:flex-start;margin-top:.64rem;padding:4px 10px;border:1px solid #e5bd8a;border-radius:7px;background:#fff0d9;font-size:.9375rem;color:#71451b}
+.ticket-details{border-top:1px dashed #dfb780;padding:1.08rem clamp(1rem,3.3vw,2.3rem)}
+.ticket-steps{display:flex;gap:.95rem;padding:0;margin:0 0 .8rem;list-style:none;font-size:1rem;color:#663c16}
+.ticket-steps li{display:flex;align-items:flex-start;gap:.5rem}.ticket-steps li+li::before{content:"›";color:#96602e;font-size:1.3rem;line-height:1.3}
+.ticket-steps li>span{width:28px;height:28px;display:inline-grid;place-items:center;border-radius:50%;background:#9d5d23;color:white;font-size:.9375rem;font-weight:800;flex:none}
+.ticket-status{color:#4f5056;border-radius:8px;padding:.5rem .7rem;background:#fffaf1}.ticket-status span{margin-right:.3rem;font-weight:800}.ticket-status.eligible{color:#216248;background:#e9f7eb}
+.ticket-notes{margin:.68rem 0 0;color:#62584d;font-size:.9375rem;line-height:1.57;padding-inline-start:1.17rem}
+.prize-strip{display:flex;align-items:center;gap:.72rem;background:#fff6ea;border:1px solid #f1d9b5;border-radius:11px;padding:.4rem .75rem;margin:0 0 .85rem;text-align:left;color:#6b3e12;font-size:1rem;font-weight:700}
+.mini-gift{display:grid;place-items:center;position:relative;border-radius:50%;width:56px;height:56px;flex:none;overflow:hidden;background:#ffedd2;isolation:isolate}
+.mini-gift img{position:absolute;left:50%;top:50%;translate:-50% -50%;width:80px;height:auto;max-width:none;mix-blend-mode:multiply}.result-next .prize-strip{width:fit-content;margin:0 auto .85rem}
+@media(max-width:680px){.ticket-body{display:block}.ticket-body::before,.ticket-body::after{display:none}.ticket-visual{min-height:232px}.ticket-copy{border-left:0;border-top:1px dashed #dfb780;padding:1.25rem}.ticket-steps{display:grid;gap:.55rem}.ticket-steps li+li::before{display:none}.gift-ticket{margin-block:.9rem 1.2rem}.gift-halo{width:176px;height:176px}.gift-halo img{width:228px;clip-path:circle(87px at center)}.prize-strip{line-height:1.45}.survey-period{font-size:1.125rem}}
+@media(prefers-reduced-motion:reduce){.analysis-spinner,.gift-halo img,.spark{animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="container top-inner"><a href="https://www.sharedit.co.kr/" target="_blank" rel="noopener" aria-label="쉐어드IT 공식 사이트"><img class="logotype" src="data:image/webp;base64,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" width="222" height="47" alt="쉐어드IT"></a><span class="top-label" id="brand-title">2027 기업 IT 예산 설문</span></div></header>
+<main class="app" id="app" aria-busy="true"><div class="narrow"><p role="status">설문을 불러오는 중입니다.</p></div></main>
+<footer class="footer"><div class="container">
+<div class="desc"><p>쉐어드IT는 기업 “IT/전산/보안”에 대한 이야기를 함께 나누는 열린 공간입니다</p><p>쉐어드아이티의 콘텐츠는 사이냅소프트의 사이냅 뷰어와 사이냅 에디터를 통해 더욱 편리하고 효율적으로 제공되고 있습니다</p></div>
+<div class="details"><span>(주) 쉐어드커뮤니케이션</span><span>사업자 등록번호 144-81-29382</span><span>통신판매업신고 2017-용인수지-0227</span><a href="tel:+82312121710">(+82) 031-212-1710</a><a href="mailto:master@sharedit.co.kr">master@sharedit.co.kr</a></div>
+<nav class="links" aria-label="사이트 안내"><a href="https://www.sharedit.co.kr/welcome/terms_of_service" target="_blank" rel="noopener">이용약관</a><a href="https://www.sharedit.co.kr/welcome/personal_information" target="_blank" rel="noopener">개인정보처리방침</a><a href="https://campaign.sharedit.co.kr/mediakit/" target="_blank" rel="noopener">제휴 및 광고</a></nav>
+<p>Copyright © since 2014 <a href="https://www.sharedit.co.kr/" target="_blank" rel="noopener">Sharedit - IT 지식 공유 네트워크</a> All Rights Reserved.</p>
+</div></footer>
+<dialog class="analysis-dialog" id="analysis-dialog" aria-labelledby="analysis-title" aria-describedby="analysis-detail">
+<span class="analysis-spinner" aria-hidden="true"></span><div role="status"><h2 id="analysis-title">설문 결과를 분석하고 있습니다</h2><p id="analysis-detail">응답을 저장하고 비교 결과를 준비하는 중입니다.</p></div></dialog>
+<script>
+const questionTypes = ['single', 'multi', 'allocation', 'grid', 'likert', 'short_text'];
+const baselineFields = { ax_grid:'grid', sec_controls:'multi', sec_likert:'likert' };
+const levels = {
+  leader:['앞서가는 회사','여러 업무에 AI를 활용하고 있고, 보안 체계도 잘 갖춰져 있습니다.'],
+  speed:['AI를 먼저 도입한 회사','AI 활용은 다른 회사보다 앞서 있지만, 보안 체계는 더 보완해야 합니다.'],
+  guard:['보안을 먼저 챙긴 회사','보안 체계는 잘 갖춰져 있고, AI 도입은 검증하면서 신중하게 진행하고 있습니다.'],
+  basic:['기본 체계를 갖추는 회사','AI 활용과 보안 체계 모두 기본부터 갖춰 나가는 단계입니다.']
+};
+const budgetValues = {b1:.3,b2:.75,b3:2,b4:4,b5:7.5,b6:20,b7:40,b8:75,b9:150};
+const sizeValues = {s1:5,s2:30,s3:75,s4:200,s5:400,s6:750,s7:3000,s8:8000};
+const staffValues = {t1:1,t2:3.5,t3:8,t4:20,t5:60,t6:150};
+const bands = {
+  size:[['s1','s2'],['s3','s4'],['s5','s6'],['s7'],['s8']],
+  industry:[['mfg'],['it_si','it_net'],['fin'],['gov','edu','health'],['retail','logistics','media'],['build','npo']]
+};
+const own = (obj,key) => Object.prototype.hasOwnProperty.call(obj,key);
+const mean = xs => xs.length ? xs.reduce((sum,x)=>sum+x,0)/xs.length : null;
+function median(xs) {
+  const sorted = xs.filter(Number.isFinite).sort((a,b)=>a-b);
+  return sorted.length ? (sorted[Math.floor((sorted.length-1)/2)] + sorted[Math.floor(sorted.length/2)])/2 : null;
+}
+function visibleQuestion(q, values) {
+  if (!q.condition) return true;
+  const [source,action,...choices] = q.condition;
+  return own(values,source) && (action === 'in' ? choices.includes(values[source]) : !choices.includes(values[source]));
+}
+function sponsorBranch(questions,base,draft){
+  const known={...base};
+  return questions.filter(q=>{
+    if(!visibleQuestion(q,known))return false;
+    if(own(draft,q.id))known[q.id]=draft[q.id];
+    return true;
+  });
+}
+function publicSponsorCopy(title){
+  return title.replace(/\s*\((?:DR[0-9-]+|NX[0-9]+|AS[0-9]+)(?:가|이|은|는)[^()]*\)\s*$/u,'');
+}
+function validateQuestions(questions, input, other, base = {}) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('응답을 확인해 주세요.');
+  const answers = {};
+  const extras = {};
+  const skipped = [];
+  for (const q of questions) {
+    if (!visibleQuestion(q, {...base,...answers})) { skipped.push(q.id); continue; }
+    const fail = () => { throw new Error('문항의 답변을 확인해 주세요. ' + q.title); };
+    const answer = input[q.id];
+    const codes = q.options.map(o=>o.id);
+    if (q.type === 'short_text') {
+      if (typeof answer !== 'string' || !answer.trim() || [...answer.trim()].length > 30) fail();
+      answers[q.id]=answer.trim();
+      continue;
+    }
+    if (q.type === 'single') {
+      if (!codes.includes(answer)) fail();
+      answers[q.id]=answer;
+    } else if (q.type === 'multi') {
+      if (!Array.isArray(answer) || !answer.length || answer.some(a=>!codes.includes(a)) ||
+          new Set(answer).size!==answer.length || (q.max && answer.length>q.max) ||
+          (q.exclusive && answer.includes(q.exclusive) && answer.length>1)) fail();
+      answers[q.id]=answer.slice();
+    } else {
+      if (!answer || typeof answer !== 'object' || Array.isArray(answer)) fail();
+      const isAllocation = q.type==='allocation';
+      const values = codes.map(code=>answer[code]);
+      const validLevels = (q.levels||[]).map(x=>Number(x.id));
+      if (values.some(x=>!Number.isInteger(x) || (isAllocation ? x<0 || x>100 || x%10!==0 : !validLevels.includes(x))) ||
+          (isAllocation && values.reduce((sum,x)=>sum+x,0)!==100)) fail();
+      answers[q.id]=Object.fromEntries(codes.map((code,i)=>[code,values[i]]));
+    }
+    const selected = Array.isArray(answer) ? answer : [answer];
+    if (q.options.some(o=>o.other && selected.includes(o.id))) {
+      const note = other && other[q.id];
+      if (typeof note!=='string' || !note.trim() || [...note.trim()].length>100) fail();
+      extras[q.id]=note.trim();
+    }
+  }
+  return {answers,other:extras,skipped};
+}
+function indexes(config, answers) {
+  const lookup = Object.fromEntries(config.common.map(q=>[q.id,q]));
+  if (Object.keys(baselineFields).some(k=>lookup[k]?.type!==baselineFields[k] || !own(answers,k))) return null;
+  const readyCount = lookup.sec_controls.options.filter(o=>o.id!=='none').length;
+  if (!readyCount) return null;
+  const ax=Math.round(mean(Object.values(answers.ax_grid))*25);
+  const confidence=Math.round(mean(Object.values(answers.sec_likert))*25);
+  const rawReadiness=answers.sec_controls.filter(x=>x!=='none').length/readyCount;
+  const readiness=Math.round(rawReadiness*100);
+  const sec=Math.round(rawReadiness*70+mean(Object.values(answers.sec_likert))*7.5);
+  return {ax,sec,confidence,readiness};
+}
+function classify(score, cut) {
+  if (!score) return null;
+  const key=score.ax>=cut.ax ? (score.sec>=cut.sec?'leader':'speed') : (score.sec>=cut.sec?'guard':'basic');
+  return {key,name:levels[key][0],description:levels[key][1]};
+}
+function canCompare(row) {
+  return row && row.profile && !['it_vendor','it_dist'].includes(row.profile.industry);
+}
+function groupEqual(key, one, another) {
+  if (!one || !another) return false;
+  if (key==='job') return one===another;
+  return Boolean(bands[key]?.some(group=>group.includes(one)&&group.includes(another)));
+}
+function keyword(input) {
+  return input.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+}
+function safeTopic(input) {
+  return typeof input==='string' && !/@|https?:|\d[\d\s.()-]{6}/.test(input) &&
+    /^[\p{L}\p{N}\s·&+()./-]{2,30}$/u.test(input);
+}
+function terms(rows, id, aliases) {
+  const aliasLookup=new Map(Object.entries(aliases).flatMap(([key,values])=>[key,...values].map(x=>[keyword(x),key])));
+  const counts=new Map();
+  for (const row of rows) {
+    const source=row.answers[id];
+    if (!safeTopic(source)) continue;
+    const key=keyword(source);
+    if (!key) continue;
+    const item=counts.get(key)||{label:aliasLookup.get(key)||source.trim(),count:0};
+    const normalized=keyword(item.label);
+    const previous=counts.get(normalized)||item;
+    previous.count++;
+    counts.set(normalized,previous);
+  }
+  return [...counts].map(([key,entry])=>({key,...entry})).filter(x=>x.count>=3).sort((a,b)=>b.count-a.count).slice(0,40);
+}
+function profileCut(rows){
+  const reference=rows.filter(x=>x.scores&&canCompare(x));
+  return reference.length>=30?{ax:median(reference.map(x=>x.scores.ax)),sec:median(reference.map(x=>x.scores.sec))}:{ax:50,sec:50};
+}
+function summarize(config, rows, mine) {
+  const all = rows.filter(canCompare);
+  const cut=profileCut(all);
+  const peers=mine ? all.filter(x=>x.id!==mine.id) : all;
+  const groupStats = (group, threshold) => {
+    const counted=group.filter(row=>row.scores);
+    const bucket=new Map();
+    if (counted.length>=threshold) for (const row of counted) {
+      const ax=Math.round(row.scores.ax/5)*5;
+      const sec=Math.round(row.scores.sec/5)*5;
+      const key=ax+','+sec;
+      bucket.set(key,(bucket.get(key)||0)+1);
+    }
+    return {count:group.length,points:[...bucket].map(([key,count])=>({ax:Number(key.split(',')[0]),sec:Number(key.split(',')[1]),count}))};
+  };
+  const groups={all:groupStats(peers,mine ? 5 : 30)};
+  const wordCloud=Object.fromEntries(['issue_2026','issue_2027'].map(key=>[key,all.length>=20?terms(peers,key,config.aliases):[]]));
+  if (!mine) return {count:all.length,cut,groups,wordCloud};
+  const sameSize=peers.filter(x=>groupEqual('size',x.profile.size,mine.profile.size));
+  groups.size=groupStats(sameSize,5);
+  for(const key of ['industry','job']) groups[key]=groupStats(peers.filter(x=>groupEqual(key,x.profile[key],mine.profile[key])),5);
+  const calculate=(items,fn)=>items.length>=5?mean(items.map(fn).filter(Number.isFinite)):null;
+  const workerBudget=row=>budgetValues[row.answers.budget_2027]*10000/sizeValues[row.profile.size];
+  const staffing=row=>sizeValues[row.profile.size]/staffValues[row.profile.it_staff];
+  const rangeMedian=(items,fn)=>{
+    const valid=items.map(fn).filter(Number.isFinite);
+    return valid.length>=5?median(valid):null;
+  };
+  const distribution={};
+  if (peers.length>=5) for (const q of config.common) {
+    if (['allocation','short_text'].includes(q.type)) continue;
+    const base=q.id==='sec_controls' && sameSize.length>=5?sameSize:peers;
+    const answered=base.filter(row=>own(row.answers,q.id));
+    if(answered.length<5) continue;
+    distribution[q.id]=Object.fromEntries(q.options.map(o=>{
+      const selected=answered.filter(row=>{
+        const value=row.answers[q.id];
+        if(q.type==='grid'||q.type==='likert') return value[o.id]>=(q.type==='grid'?2:3);
+        return Array.isArray(value)?value.includes(o.id):value===o.id;
+      });
+      return [o.id,Math.round(100*selected.length/answered.length)];
+    }));
+  }
+  const budgetRows=peers.filter(x=>own(x.answers,'budget_change'));
+  const alloc=(config.common.find(q=>q.id==='alloc_2027')?.options||[]).map(o=>({
+    id:o.id,label:o.label,mine:mine.answers.alloc_2027?.[o.id]??null,
+    peer:calculate(sameSize,x=>x.answers.alloc_2027?.[o.id]),
+    change:mine.answers.alloc_2027 && mine.answers.alloc_2026 ? mine.answers.alloc_2027[o.id]-mine.answers.alloc_2026[o.id] : null,
+    peerChange:calculate(peers,x=>x.answers.alloc_2027?.[o.id]-x.answers.alloc_2026?.[o.id])
+  }));
+  return {count:all.length,cut,groups,wordCloud,distribution,type:classify(mine.scores,cut),alloc,
+    budget:{mine:workerBudget(mine),peer:rangeMedian(sameSize,workerBudget),increasing:calculate(budgetRows,x=>Number(x.answers.budget_change)>0?100:0)},
+    staffing:{mine:staffing(mine),peer:rangeMedian(sameSize,staffing)}};
+}
+
+function normalizedMobile(value) {
+  return String(value ?? '').replace(/[^0-9]/g,'').replace(/^82(?=1)/,'0').replace(/^820/,'0').replace(/^1/,'01');
+}
+function drawWeighted(entries, count, random=Math.random) {
+  const pool=entries.slice(), winners=[];
+  for(let i=0;i<count && pool.length;i++){
+    const total=pool.reduce((sum,row)=>sum+row[5],0);
+    let threshold=Math.floor(random()*total);
+    const pick=pool.findIndex(row=>(threshold-=row[5])<0);
+    winners.push(pool.splice(pick,1)[0]);
+  }
+  return winners;
+}
+
+window.startingSurvey={"common": [{"id": "budget_2026", "title": "2026년 IT 예산(투자) 규모는 대략 어느 정도였나요?", "type": "single", "section": "2026년 IT 예산 돌아보기", "options": [{"id": "b1", "label": "5천만원 미만", "other": false}, {"id": "b2", "label": "5천만원 이상 1억원 미만", "other": false}, {"id": "b3", "label": "1억원 이상 3억원 미만", "other": false}, {"id": "b4", "label": "3억원 이상 5억원 미만", "other": false}, {"id": "b5", "label": "5억원 이상 10억원 미만", "other": false}, {"id": "b6", "label": "10억원 이상 30억원 미만", "other": false}, {"id": "b7", "label": "30억원 이상 50억원 미만", "other": false}, {"id": "b8", "label": "50억원 이상 100억원 미만", "other": false}, {"id": "b9", "label": "100억원 이상", "other": false}, {"id": "unknown", "label": "잘 모르겠음 또는 비공개", "other": false}]}, {"id": "alloc_2026", "title": "2026년 IT 예산을 어디에 썼나요? 분야별 비중을 대략 나눠주세요.", "type": "allocation", "section": "2026년 IT 예산 돌아보기", "options": [{"id": "infra", "label": "인프라와 클라우드(서버, 스토리지, 네트워크, 클라우드)", "other": false}, {"id": "security", "label": "정보보안", "other": false}, {"id": "ai", "label": "AI와 데이터", "other": false}, {"id": "biz", "label": "업무 시스템(ERP, 그룹웨어, 협업 도구)", "other": false}, {"id": "device", "label": "PC와 단말", "other": false}, {"id": "maint", "label": "유지보수와 라이선스 갱신", "other": false}]}, {"id": "issue_2026", "title": "2026년 우리 회사 IT의 가장 큰 이슈는 무엇이었나요?", "type": "short_text", "section": "2026년 IT 예산 돌아보기", "options": [], "suggestions": ["생성형 AI 도입", "랜섬웨어", "AI 기반 해킹", "클라우드 비용", "VMware 전환", "망분리 완화", "노후 장비 교체", "예산 삭감"], "description": "한 단어나 짧은 구로 입력해 주세요."}, {"id": "budget_2027", "title": "2027년 IT 예산(투자) 규모는 대략 어느 정도인가요?", "type": "single", "section": "2027년 IT 예산 계획", "options": [{"id": "b1", "label": "5천만원 미만", "other": false}, {"id": "b2", "label": "5천만원 이상 1억원 미만", "other": false}, {"id": "b3", "label": "1억원 이상 3억원 미만", "other": false}, {"id": "b4", "label": "3억원 이상 5억원 미만", "other": false}, {"id": "b5", "label": "5억원 이상 10억원 미만", "other": false}, {"id": "b6", "label": "10억원 이상 30억원 미만", "other": false}, {"id": "b7", "label": "30억원 이상 50억원 미만", "other": false}, {"id": "b8", "label": "50억원 이상 100억원 미만", "other": false}, {"id": "b9", "label": "100억원 이상", "other": false}, {"id": "unknown", "label": "잘 모르겠음 또는 비공개", "other": false}]}, {"id": "budget_change", "title": "2027년 IT 예산은 2026년과 비교해 어떻게 달라지나요?", "type": "single", "section": "2027년 IT 예산 계획", "options": [{"id": "-2", "label": "30% 이상 감소", "other": false}, {"id": "-1", "label": "10-30% 감소", "other": false}, {"id": "0", "label": "비슷함(±10% 이내)", "other": false}, {"id": "1", "label": "10-30% 증가", "other": false}, {"id": "2", "label": "30% 이상 증가", "other": false}]}, {"id": "alloc_2027", "title": "2027년 IT 예산은 어디에 쓸 계획인가요? 분야별 비중을 대략 나눠주세요.", "type": "allocation", "section": "2027년 IT 예산 계획", "options": [{"id": "infra", "label": "인프라와 클라우드(서버, 스토리지, 네트워크, 클라우드)", "other": false}, {"id": "security", "label": "정보보안", "other": false}, {"id": "ai", "label": "AI와 데이터", "other": false}, {"id": "biz", "label": "업무 시스템(ERP, 그룹웨어, 협업 도구)", "other": false}, {"id": "device", "label": "PC와 단말", "other": false}, {"id": "maint", "label": "유지보수와 라이선스 갱신", "other": false}], "prefill": "alloc_2026", "description": "2026년 비중을 미리 채워 두었습니다. 2027년에 달라지는 부분만 조정해 주세요."}, {"id": "focus_2027", "title": "2027년에 중점적으로 투자할 항목을 최대 3개 골라주세요.", "type": "multi", "section": "2027년 IT 예산 계획", "options": [{"id": "sec_net", "label": "네트워크 보안(방화벽, VPN, NAC)", "other": false}, {"id": "sec_endpoint", "label": "엔드포인트 및 데이터 보안(EDR, DLP, 문서중앙화)", "other": false}, {"id": "sec_iam", "label": "계정 및 접근 관리(IAM, MFA, PAM)", "other": false}, {"id": "sec_soc", "label": "보안 관제(SIEM, SOC)", "other": false}, {"id": "ai_service", "label": "생성형 AI 서비스와 도구", "other": false}, {"id": "ai_infra", "label": "AI 인프라(GPU, NPU 서버)", "other": false}, {"id": "data", "label": "데이터 플랫폼과 BI", "other": false}, {"id": "cloud_public", "label": "퍼블릭 클라우드 전환 및 확대", "other": false}, {"id": "cloud_hybrid", "label": "하이브리드 클라우드, 멀티 클라우드, 가상화", "other": false}, {"id": "server", "label": "서버와 스토리지 교체", "other": false}, {"id": "network", "label": "네트워크 장비 교체 및 증설", "other": false}, {"id": "backup", "label": "백업과 재해복구(DR)", "other": false}, {"id": "consolidate", "label": "인프라 통합과 비용 최적화", "other": false}, {"id": "global", "label": "해외 거점 확장", "other": false}, {"id": "idc", "label": "IDC와 전산실 설비", "other": false}, {"id": "erp", "label": "ERP 등 핵심 업무 시스템", "other": false}, {"id": "pc", "label": "PC, 노트북, VDI", "other": false}, {"id": "none", "label": "해당 없음", "other": false}], "max": 3, "exclusive": "none"}, {"id": "issue_2027", "title": "2027년에 가장 주목하는 이슈나 중점적으로 추진할 프로젝트를 하나 적어주세요.", "type": "short_text", "section": "2027년 IT 예산 계획", "options": [], "suggestions": ["생성형 AI 도입", "랜섬웨어", "AI 기반 해킹", "클라우드 비용", "VMware 전환", "망분리 완화", "노후 장비 교체", "예산 삭감"], "description": "한 단어나 짧은 구로 입력해 주세요."}, {"id": "infra_mode", "title": "서버 인프라는 어떤 형태로 운영하나요?", "type": "single", "section": "서버와 클라우드 운영 현황", "options": [{"id": "0", "label": "전부 온프레미스", "other": false}, {"id": "1", "label": "대부분 온프레미스, 일부 클라우드", "other": false}, {"id": "2", "label": "반반", "other": false}, {"id": "3", "label": "대부분 클라우드, 일부 온프레미스", "other": false}, {"id": "4", "label": "전면 클라우드", "other": false}]}, {"id": "cloud", "title": "사용 중인 퍼블릭 클라우드를 모두 골라주세요.", "type": "multi", "section": "서버와 클라우드 운영 현황", "options": [{"id": "aws", "label": "AWS", "other": false}, {"id": "azure", "label": "Microsoft Azure", "other": false}, {"id": "gcp", "label": "Google Cloud", "other": false}, {"id": "oracle", "label": "Oracle Cloud", "other": false}, {"id": "ncp", "label": "네이버클라우드", "other": false}, {"id": "kt", "label": "KT클라우드", "other": false}, {"id": "nhn", "label": "NHN클라우드", "other": false}, {"id": "china", "label": "알리바바 클라우드 또는 텐센트 클라우드", "other": false}, {"id": "etc", "label": "기타(직접 입력)", "other": true}, {"id": "none", "label": "사용하지 않음", "other": false}], "exclusive": "none"}, {"id": "ax_grid", "title": "아래 업무에서 AI를 어느 정도 활용하고 있나요?", "type": "grid", "section": "업무별 AI 활용 현황", "options": [{"id": "doc", "label": "문서 작성, 요약, 번역", "other": false}, {"id": "meeting", "label": "회의록과 메일 정리", "other": false}, {"id": "code", "label": "코딩과 개발", "other": false}, {"id": "helpdesk", "label": "IT 헬프데스크와 사내 문의 응대", "other": false}, {"id": "ops", "label": "시스템 운영과 장애 분석", "other": false}, {"id": "secops", "label": "보안 관제와 위협 분석", "other": false}, {"id": "data", "label": "데이터 분석과 리포트", "other": false}, {"id": "cx", "label": "고객 응대(챗봇, 상담)", "other": false}], "levels": [{"id": "0", "label": "활용하지 않음", "other": false}, {"id": "1", "label": "개인이 알아서 사용", "other": false}, {"id": "2", "label": "팀 단위로 도입", "other": false}, {"id": "3", "label": "전사 표준으로 운영", "other": false}, {"id": "4", "label": "자동화 또는 AI 에이전트가 처리", "other": false}]}, {"id": "ai_policy", "title": "회사에서 외부 AI 서비스(ChatGPT, Claude, Gemini 등) 사용을 허용하고 있나요?", "type": "single", "section": "업무별 AI 활용 현황", "options": [{"id": "open", "label": "제한 없이 사용 허용", "other": false}, {"id": "allowlist", "label": "허용된 AI 서비스만 사용 가능", "other": false}, {"id": "partial", "label": "일부 부서나 사용자에 한해 허용", "other": false}, {"id": "banned", "label": "모든 외부 AI 서비스 사용 금지", "other": false}, {"id": "nopolicy", "label": "별도의 관리 정책 없음", "other": false}]}, {"id": "ai_barrier", "title": "AI 도입을 가로막는 가장 큰 걸림돌은 무엇인가요?", "type": "single", "section": "업무별 AI 활용 현황", "options": [{"id": "security", "label": "보안 사고와 데이터 유출 우려", "other": false}, {"id": "budget", "label": "예산 부족", "other": false}, {"id": "skill", "label": "추진할 인력과 역량 부족", "other": false}, {"id": "roi", "label": "효과(ROI) 증명이 어려움", "other": false}, {"id": "mgmt", "label": "경영진의 이해와 의지 부족", "other": false}, {"id": "reg", "label": "망분리 등 규제", "other": false}, {"id": "none", "label": "특별한 장벽 없음", "other": false}]}, {"id": "incident", "title": "지난 1년간 탐지하거나 대응한 보안 사고를 모두 골라주세요. (실제 피해가 없었더라도 포함)", "type": "multi", "section": "AI를 이용한 공격에 대한 보안 대비", "options": [{"id": "ransom", "label": "랜섬웨어와 악성코드", "other": false}, {"id": "phish", "label": "피싱이나 사칭 메일로 인한 계정 탈취", "other": false}, {"id": "ai_phish", "label": "AI로 만든 정교한 피싱이나 딥페이크 사칭", "other": false}, {"id": "leak", "label": "내부 정보 유출", "other": false}, {"id": "ddos", "label": "DDoS 등 서비스 장애 공격", "other": false}, {"id": "supply", "label": "협력사나 공급망을 통한 침해", "other": false}, {"id": "none", "label": "없었음", "other": false}], "exclusive": "none"}, {"id": "sec_controls", "title": "현재 갖추고 있는 보안 체계를 모두 골라주세요.", "type": "multi", "section": "AI를 이용한 공격에 대한 보안 대비", "options": [{"id": "mfa", "label": "MFA(다중 인증) 전사 적용", "other": false}, {"id": "edr", "label": "EDR 또는 XDR", "other": false}, {"id": "backup", "label": "랜섬웨어 대비 분리 백업(Air Gap, 불변 백업)", "other": false}, {"id": "soc", "label": "보안 관제(자체 또는 외부 SOC)", "other": false}, {"id": "drill", "label": "임직원 피싱 모의훈련", "other": false}, {"id": "ir", "label": "사고 대응 절차 문서화와 훈련", "other": false}, {"id": "staff", "label": "보안 전담 인력(CISO 포함)", "other": false}, {"id": "none", "label": "해당 없음", "other": false}], "exclusive": "none"}, {"id": "sec_likert", "title": "우리 회사 보안에 대한 아래 진술에 얼마나 동의하시나요?", "type": "likert", "section": "AI를 이용한 공격에 대한 보안 대비", "options": [{"id": "ready", "label": "AI를 활용한 공격에 지금 체계로 대응할 수 있다", "other": false}, {"id": "budget", "label": "보안 예산이 필요한 만큼 확보돼 있다", "other": false}, {"id": "mgmt", "label": "경영진이 보안을 중요한 경영 과제로 여긴다", "other": false}], "levels": [{"id": "0", "label": "전혀 아니다", "other": false}, {"id": "1", "label": "아니다", "other": false}, {"id": "2", "label": "보통", "other": false}, {"id": "3", "label": "그렇다", "other": false}, {"id": "4", "label": "매우 그렇다", "other": false}]}, {"id": "channel", "title": "새 IT 솔루션 정보를 주로 어디서 얻나요?", "type": "multi", "section": "IT 정보를 얻는 경로", "options": [{"id": "community", "label": "IT 관리자 커뮤니티", "other": false}, {"id": "vendor", "label": "벤더나 총판 영업 담당자", "other": false}, {"id": "event", "label": "세미나, 컨퍼런스, 전시회", "other": false}, {"id": "webinar", "label": "웨비나", "other": false}, {"id": "youtube", "label": "유튜브", "other": false}, {"id": "media", "label": "IT 전문 매체", "other": false}, {"id": "search", "label": "검색", "other": false}, {"id": "ai_chat", "label": "AI 챗봇", "other": false}, {"id": "peer", "label": "지인 IT 담당자", "other": false}]}], "profile": [{"id": "industry", "title": "업종", "type": "single", "options": [{"id": "mfg", "label": "제조", "other": false}, {"id": "it_si", "label": "IT(SI, CSP)", "other": false}, {"id": "it_net", "label": "IT(인터넷 서비스)", "other": false}, {"id": "it_vendor", "label": "IT(솔루션 벤더)", "other": false}, {"id": "it_dist", "label": "IT(총판, 리셀러)", "other": false}, {"id": "fin", "label": "금융", "other": false}, {"id": "retail", "label": "유통", "other": false}, {"id": "health", "label": "헬스케어", "other": false}, {"id": "gov", "label": "정부, 공공기관", "other": false}, {"id": "edu", "label": "학교, 교육기관", "other": false}, {"id": "build", "label": "건설, 엔지니어링", "other": false}, {"id": "logistics", "label": "운송, 물류", "other": false}, {"id": "media", "label": "미디어, 엔터테인먼트", "other": false}, {"id": "npo", "label": "비영리 단체", "other": false}]}, {"id": "size", "title": "전체 임직원 수", "type": "single", "options": [{"id": "s1", "label": "10인 미만", "other": false}, {"id": "s2", "label": "10-49인", "other": false}, {"id": "s3", "label": "50-99인", "other": false}, {"id": "s4", "label": "100-299인", "other": false}, {"id": "s5", "label": "300-499인", "other": false}, {"id": "s6", "label": "500-999인", "other": false}, {"id": "s7", "label": "1,000-4,999인", "other": false}, {"id": "s8", "label": "5,000인 이상", "other": false}]}, {"id": "job", "title": "주요 업무", "type": "single", "options": [{"id": "plan", "label": "IT 기획, 전략", "other": false}, {"id": "infra", "label": "IT 인프라 및 클라우드 운영", "other": false}, {"id": "security", "label": "정보보안", "other": false}, {"id": "dev", "label": "애플리케이션 개발", "other": false}, {"id": "helpdesk", "label": "헬프데스크, 유지보수", "other": false}, {"id": "purchase", "label": "IT 구매, 총무", "other": false}, {"id": "biz", "label": "현업(비 IT 부서)", "other": false}, {"id": "etc", "label": "기타", "other": false}]}, {"id": "level", "title": "직책", "type": "single", "options": [{"id": "staff", "label": "실무자", "other": false}, {"id": "lead", "label": "팀장, 관리자", "other": false}, {"id": "exec", "label": "임원(CIO, CISO, CTO 등)", "other": false}, {"id": "dual", "label": "타 업무와 IT 겸직", "other": false}]}, {"id": "it_staff", "title": "IT 전담 인력 수", "type": "single", "options": [{"id": "t1", "label": "1명", "other": false}, {"id": "t2", "label": "2-5명", "other": false}, {"id": "t3", "label": "6-10명", "other": false}, {"id": "t4", "label": "11-30명", "other": false}, {"id": "t5", "label": "31-100명", "other": false}, {"id": "t6", "label": "100명 이상", "other": false}]}, {"id": "region", "title": "근무 지역", "type": "single", "options": [{"id": "metro", "label": "수도권", "other": false}, {"id": "other", "label": "비수도권", "other": false}]}], "sponsors": [{"id": "digitalrealty", "name": "Digital Realty", "tag": "AI와 클라우드 시대의 데이터센터 전략", "time": 3, "related": ["ai_infra", "cloud_public", "cloud_hybrid", "server", "backup", "consolidate", "global", "idc"], "export": ["alloc_2026", "budget_change", "alloc_2027", "focus_2027", "cloud"], "inquiry": "dr_contact", "description": "디지털 리얼티는 6개 대륙, 30개 이상의 국가, 55개 이상의 주요 도시권에서 300개 이상의 데이터센터를 운영하는 글로벌 데이터센터 기업입니다. 데이터센터 플랫폼인 PlatformDIGITAL®을 통해 AI·클라우드·하이브리드 IT 환경에 필요한 확장성과 연결성을 제공합니다.\n\n디지털 리얼티의 2026 글로벌 데이터 인사이트 설문조사(GDIS)에서는 19개국 IT 의사결정권자 2,131명 중 40%가 '전문화된 인프라 부족'을 AI 추진의 가장 큰 제약으로 꼽았습니다. 한국 응답자들은 성공적인 AI 전략의 최우선 요건으로 '안정적인 상호연결'을 꼽은 비율이 APAC 평균보다 높았습니다.\n\n디지털 리얼티 데이터센터는 고집적 AI 워크로드를 위한 인프라, 퍼블릭 클라우드와의 직접 연결, 글로벌 수준의 보안과 운영 역량을 갖추고 있습니다. 이를 바탕으로 금융, AI, 게임, 콘텐츠 등 다양한 업종의 하이브리드·멀티 클라우드 전략을 지원합니다.\n\n**분기 구현 규칙 (모든 스폰서 설문 공통)**\\", "shortIntro": "AI와 클라우드 환경에 필요한 글로벌 데이터센터, 연결성과 확장성을 살펴봅니다.", "retention": "", "logo": "", "active": true, "questions": [{"id": "dr_ai_stage", "title": "귀사의 AI 도입 단계는 어디에 해당합니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "none", "label": "도입 계획 없음", "other": false}, {"id": "poc", "label": "검토 및 PoC 단계", "other": false}, {"id": "partial", "label": "일부 업무에 적용 중", "other": false}, {"id": "full", "label": "전사적으로 운영·확대 중", "other": false}]}, {"id": "dr_ai_workload", "title": "AI 워크로드를 현재 어떻게 운영하고 있으며, 향후 계획은 무엇입니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "cloud_only", "label": "퍼블릭 클라우드 AI 서비스(API·GPU 인스턴스)만 사용하며 자체 GPU 도입 계획은 없음", "other": false}, {"id": "cloud_plan_gpu", "label": "클라우드를 사용 중이며 향후 자체 GPU 서버 도입을 검토 중", "other": false}, {"id": "hybrid", "label": "클라우드와 자체 GPU 서버를 함께 운영 중", "other": false}, {"id": "own_gpu", "label": "자체 GPU 서버를 주로 운영 중(온프레미스 또는 코로케이션)", "other": false}, {"id": "undecided", "label": "아직 정해지지 않음", "other": false}], "condition": ["dr_ai_stage", "not", "none"]}, {"id": "dr_rack_density", "title": "필요한 랙당 전력 밀도는 어느 정도입니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "lt10", "label": "10kW 미만", "other": false}, {"id": "10_30", "label": "10~30kW", "other": false}, {"id": "30_50", "label": "30~50kW", "other": false}, {"id": "gt50", "label": "50kW 이상(액체 냉각 필요)", "other": false}, {"id": "unknown", "label": "잘 모르겠다", "other": false}], "condition": ["dr_ai_workload", "in", "cloud_plan_gpu", "hybrid", "own_gpu"]}, {"id": "dr_ai_challenge", "title": "AI를 추진하면서 가장 큰 인프라 과제는 무엇입니까?", "type": "multi", "section": "스폰서 설문", "options": [{"id": "space_power", "label": "고집적 AI 서버를 수용할 상면·전력·냉각 확보", "other": false}, {"id": "compute", "label": "GPU 등 AI 컴퓨팅 자원 확보", "other": false}, {"id": "interconnect", "label": "클라우드·파트너·거점 간 상호연결", "other": false}, {"id": "sovereignty", "label": "데이터 주권 및 규제 요건에 맞는 인프라 위치 확보", "other": false}, {"id": "cost", "label": "인프라 구축 및 운영 비용", "other": false}, {"id": "etc", "label": "기타(직접 입력)", "other": true}], "max": 2, "condition": ["dr_ai_stage", "not", "none"]}, {"id": "dr_colo_factor", "title": "코로케이션 데이터센터를 선택할 때 가장 중요한 요소는 무엇입니까?", "type": "multi", "section": "스폰서 설문", "options": [{"id": "cost", "label": "비용", "other": false}, {"id": "security", "label": "보안 및 인증", "other": false}, {"id": "density", "label": "고집적 전력·냉각 수용 능력", "other": false}, {"id": "scalability", "label": "확장 가능성(추가 상면·전력 확보)", "other": false}, {"id": "connectivity", "label": "클라우드 및 네트워크 연결성", "other": false}, {"id": "location", "label": "데이터센터 위치", "other": false}, {"id": "support", "label": "고객 서비스 및 기술 지원", "other": false}, {"id": "green", "label": "지속가능성(재생에너지 사용 등)", "other": false}], "max": 3}, {"id": "dr_expand_when", "title": "데이터센터 확장 또는 추가 상면 확보 계획이 있다면 시기는 언제입니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "6m", "label": "6개월 이내", "other": false}, {"id": "1y", "label": "1년 이내", "other": false}, {"id": "2y", "label": "1~2년 이내", "other": false}, {"id": "none", "label": "계획 없음", "other": false}]}, {"id": "dr_expand_why", "title": "확장을 고려하는 이유는 무엇입니까?", "type": "multi", "section": "스폰서 설문", "options": [{"id": "ai_density", "label": "고집적 AI 서버를 수용할 수 있는 데이터센터 필요", "other": false}, {"id": "space_power", "label": "추가 상면 또는 전력 확보", "other": false}, {"id": "onramp", "label": "퍼블릭 클라우드 연결성 개선(Cloud On-Ramp)", "other": false}, {"id": "global", "label": "해외 거점 확장", "other": false}, {"id": "migrate", "label": "기존 온프레미스 데이터센터 이전 및 통합", "other": false}, {"id": "etc", "label": "기타(직접 입력)", "other": true}], "condition": ["dr_expand_when", "not", "none"]}, {"id": "dr_expand_where", "title": "확장을 고려하는 지역은 어디입니까?", "type": "multi", "section": "스폰서 설문", "options": [{"id": "kr", "label": "국내", "other": false}, {"id": "apac", "label": "아시아 태평양", "other": false}, {"id": "emea", "label": "유럽·중동", "other": false}, {"id": "na", "label": "북미", "other": false}], "condition": ["dr_expand_when", "not", "none"]}, {"id": "dr_contact", "title": "디지털 리얼티 영업대표와의 상담 또는 데이터센터 투어를 원하십니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "consult", "label": "예, 상담을 원합니다", "other": false}, {"id": "tour", "label": "예, 데이터센터 투어를 원합니다", "other": false}, {"id": "info", "label": "예, 관련 정보만 메일로 받고 싶습니다", "other": false}, {"id": "no", "label": "아니오", "other": false}]}]}, {"id": "tocsg", "name": "(주)투씨에스지", "tag": "AI 시대의 엔드포인트와 AI 서비스 보안", "time": 2, "related": ["sec_endpoint", "sec_net", "ai_service"], "export": ["ai_policy", "incident", "sec_controls"], "inquiry": "as_contact", "description": "AI 시대의 엔드포인트와 AI 서비스 보안", "shortIntro": "업무 PC와 외부 AI 서비스에서 필요한 보안 체계와 도입 계획을 살펴봅니다.", "retention": "", "logo": "", "active": true, "questions": [{"id": "as_restrict_reason", "title": "외부 AI 서비스 사용을 제한하고 있다면 제한하는 이유는 무엇인가요?", "type": "multi", "section": "스폰서 설문", "options": [{"id": "leak", "label": "내부정보 유출 우려", "other": false}, {"id": "agent", "label": "AI 에이전트의 행위에 대한 보안 우려", "other": false}, {"id": "own_ai", "label": "자체 AI 서비스 사용", "other": false}, {"id": "policy", "label": "사내 정책 및 경영진 방침", "other": false}, {"id": "etc", "label": "기타(직접 입력)", "other": true}], "condition": ["ai_policy", "in", "allowlist", "partial", "banned"]}, {"id": "as_sec_features", "title": "안전한 AI 서비스 사용을 위해 중요하다고 생각하는 보안 기능은 무엇입니까?", "type": "multi", "section": "스폰서 설문", "options": [{"id": "visibility", "label": "AI 서비스 사용 현황 가시화", "other": false}, {"id": "control", "label": "AI 서비스 사용 통제", "other": false}, {"id": "prompt", "label": "프롬프트 보안", "other": false}, {"id": "upload", "label": "파일 첨부·업로드 보안", "other": false}, {"id": "agent", "label": "AI 에이전트 행위 통제", "other": false}, {"id": "account", "label": "개인·회사 계정별 사용 통제", "other": false}, {"id": "etc", "label": "기타(직접 입력)", "other": true}, {"id": "none", "label": "검토하고 있지 않음", "other": false}], "exclusive": "none"}, {"id": "as_agent_mgmt", "title": "AI 에이전트가 사용자 PC에서 직접 수행하는 행위(파일 열람·생성·수정·외부 전송 등)에 대한 보안 관리가 필요하다고 생각하십니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "monitor_control", "label": "행위 모니터링 및 통제 필요", "other": false}, {"id": "monitor", "label": "행위 모니터링만 필요", "other": false}, {"id": "existing", "label": "기존 보안 솔루션으로 충분히 대응 가능", "other": false}, {"id": "unneeded", "label": "AI 에이전트 보안 관리 불필요", "other": false}, {"id": "not_reviewed", "label": "아직 관련 보안 위협을 검토하지 않음", "other": false}]}, {"id": "as_plan", "title": "AI 보안 솔루션 도입 또는 기존 솔루션의 AI 보안 기능 강화 계획이 있으십니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "running", "label": "이미 도입하여 운영 중", "other": false}, {"id": "h1", "label": "2027년 상반기 도입·강화 검토", "other": false}, {"id": "h2", "label": "2027년 하반기 도입·강화 검토", "other": false}, {"id": "no_plan", "label": "필요성은 있으나 구체적인 계획 없음", "other": false}, {"id": "none", "label": "도입 계획 없음", "other": false}]}, {"id": "as_endpoint_now", "title": "업무 PC의 정보유출방지 및 보안 관리를 위해 운영 중인 솔루션이 있나요?", "type": "multi", "section": "스폰서 설문", "options": [{"id": "dlp", "label": "자료유출방지(DLP)", "other": false}, {"id": "media", "label": "매체제어", "other": false}, {"id": "pii", "label": "개인정보 검색·암호화", "other": false}, {"id": "drm", "label": "문서보안(DRM)", "other": false}, {"id": "screen", "label": "화면보안", "other": false}, {"id": "print", "label": "출력물 보안", "other": false}, {"id": "vuln", "label": "PC 보안 취약점 점검", "other": false}, {"id": "app", "label": "애플리케이션 관리", "other": false}, {"id": "mac", "label": "Mac 보안", "other": false}, {"id": "etc", "label": "기타(직접 입력)", "other": true}, {"id": "none", "label": "없음", "other": false}], "exclusive": "none"}, {"id": "as_unify", "title": "위와 같은 Endpoint 보안 기능을 하나의 에이전트 및 관리 콘솔로 통합할 수 있다면 도입을 검토할 의향이 있으십니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "active", "label": "적극적으로 검토할 의향 있음", "other": false}, {"id": "on_replace", "label": "기존 솔루션 교체 시점에 검토", "other": false}, {"id": "if_saving", "label": "비용 절감 효과가 있다면 검토", "other": false}, {"id": "already", "label": "이미 통합 보안 솔루션 운영 중", "other": false}, {"id": "separate", "label": "개별 보안 솔루션 운영 선호", "other": false}, {"id": "unknown", "label": "잘 모르겠음", "other": false}]}, {"id": "as_contact", "title": "투씨에스지로부터 관련 정보 안내나 상담을 원하십니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "consult", "label": "예, 상담을 원합니다", "other": false}, {"id": "info", "label": "예, 관련 정보만 메일로 받고 싶습니다", "other": false}, {"id": "no", "label": "아니오", "other": false}]}]}, {"id": "nutanix", "name": "Nutanix", "tag": "VMware 이후의 가상화와 하이브리드 클라우드 전략", "time": 2, "related": ["cloud_hybrid", "cloud_public", "server", "consolidate", "ai_infra"], "export": ["focus_2027", "infra_mode", "cloud"], "inquiry": "nx_contact", "description": "VMware 이후의 가상화와 하이브리드 클라우드 전략", "shortIntro": "가상화 플랫폼 전환과 클라우드 운영 계획, 인프라 선택 기준을 살펴봅니다.", "retention": "", "logo": "", "active": true, "questions": [{"id": "nx_virt_platform", "title": "현재 주력으로 쓰는 가상화 플랫폼은 무엇입니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "vmware", "label": "VMware vSphere", "other": false}, {"id": "ahv", "label": "Nutanix AHV", "other": false}, {"id": "hyperv", "label": "Microsoft Hyper-V", "other": false}, {"id": "oss", "label": "오픈소스(KVM·Proxmox·OpenStack)", "other": false}, {"id": "kr", "label": "국산 가상화", "other": false}, {"id": "none", "label": "가상화를 쓰지 않음", "other": false}, {"id": "unknown", "label": "잘 모르겠음", "other": false}]}, {"id": "nx_vmware_plan", "title": "VMware 라이선스 정책 변화 이후 어떻게 대응할 계획입니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "keep", "label": "구독 전환을 받아들이고 유지", "other": false}, {"id": "partial", "label": "일부 워크로드를 다른 플랫폼으로 이전 검토", "other": false}, {"id": "full", "label": "전면 전환 검토", "other": false}, {"id": "moving", "label": "이미 전환 진행 중", "other": false}, {"id": "undecided", "label": "아직 정하지 못함", "other": false}], "condition": ["nx_virt_platform", "in", "vmware"]}, {"id": "nx_migration", "title": "온프레미스와 퍼블릭 클라우드 사이에 워크로드를 옮길 계획이 있습니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "to_cloud", "label": "온프레미스", "other": false}, {"id": "to_onprem", "label": "퍼블릭 클라우드", "other": false}, {"id": "both", "label": "양방향 모두", "other": false}, {"id": "none", "label": "계획 없음", "other": false}]}, {"id": "nx_k8s", "title": "쿠버네티스·컨테이너는 어떤 환경에서 운영하고 있습니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "none", "label": "사용하지 않음", "other": false}, {"id": "reviewing", "label": "도입 검토 중", "other": false}, {"id": "managed", "label": "퍼블릭 클라우드 관리형(EKS·AKS·GKE 등)", "other": false}, {"id": "diy", "label": "온프레미스에 자체 구축", "other": false}, {"id": "commercial", "label": "상용 플랫폼(OpenShift·NKP·Rancher 등)", "other": false}]}, {"id": "nx_criteria", "title": "인프라 플랫폼을 고를 때 가장 중요한 기준은 무엇입니까?", "type": "multi", "section": "스폰서 설문", "options": [{"id": "license", "label": "라이선스·구독 비용", "other": false}, {"id": "simple", "label": "운영 단순화", "other": false}, {"id": "hybrid", "label": "온프레미스·클라우드 간 일관된 운영", "other": false}, {"id": "performance", "label": "성능·확장성", "other": false}, {"id": "support", "label": "국내 기술지원", "other": false}, {"id": "skill", "label": "기존 인력이 다룰 수 있는지", "other": false}, {"id": "ai_ready", "label": "AI 워크로드 지원", "other": false}], "max": 2}, {"id": "nx_contact", "title": "Nutanix로부터 관련 정보 안내나 상담을 원하십니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "consult", "label": "예, 상담을 원합니다", "other": false}, {"id": "info", "label": "예, 관련 정보만 메일로 받고 싶습니다", "other": false}, {"id": "no", "label": "아니오", "other": false}]}]}, {"id": "airquay", "name": "(주)에어키", "tag": "랜섬웨어 시대의 백업, 복구와 데이터 보호", "time": 2, "related": ["backup", "sec_endpoint", "cloud_public"], "export": ["focus_2027", "incident", "sec_controls"], "inquiry": "aq_contact", "description": "랜섬웨어 시대의 백업, 복구와 데이터 보호", "shortIntro": "현재 백업 방식과 복구 준비, 데이터 보호 솔루션 운영 계획을 살펴봅니다.", "retention": "", "logo": "", "active": true, "questions": [{"id": "aq_backup_method", "title": "현재 어떤 방식으로 백업하고 있습니까?", "type": "multi", "section": "스폰서 설문", "options": [{"id": "server_sw", "label": "서버 백업 소프트웨어", "other": false}, {"id": "nas", "label": "NAS·외장 저장장치", "other": false}, {"id": "cloud", "label": "클라우드 백업", "other": false}, {"id": "tape", "label": "테이프", "other": false}, {"id": "saas", "label": "M365·Google Workspace 등 SaaS 데이터 백업", "other": false}, {"id": "endpoint", "label": "PC·노트북 백업", "other": false}, {"id": "none", "label": "별도 백업 없음", "other": false}], "exclusive": "none"}, {"id": "aq_gap", "title": "백업이 충분하지 않다고 느끼는 영역은 어디입니까?", "type": "multi", "section": "스폰서 설문", "options": [{"id": "endpoint", "label": "PC·노트북", "other": false}, {"id": "saas", "label": "M365 등 SaaS 데이터", "other": false}, {"id": "vm", "label": "가상머신", "other": false}, {"id": "physical", "label": "물리 서버", "other": false}, {"id": "cloud", "label": "클라우드 워크로드", "other": false}, {"id": "none", "label": "충분히 보호하고 있음", "other": false}], "exclusive": "none"}, {"id": "aq_rto", "title": "랜섬웨어에 감염되면 핵심 업무 시스템을 얼마 안에 복구할 수 있다고 보십니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "1h", "label": "1시간 이내", "other": false}, {"id": "1d", "label": "하루 이내", "other": false}, {"id": "3d", "label": "2~3일", "other": false}, {"id": "1w", "label": "일주일 이상", "other": false}, {"id": "unknown", "label": "알 수 없음·목표 없음", "other": false}]}, {"id": "aq_restore_test", "title": "백업에서 실제로 복구해 본 마지막 시점은 언제입니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "3m", "label": "3개월 이내", "other": false}, {"id": "1y", "label": "1년 이내", "other": false}, {"id": "old", "label": "1년 이상 전", "other": false}, {"id": "never", "label": "해본 적 없음", "other": false}]}, {"id": "aq_unify", "title": "백업과 보안(안티멀웨어·EDR)을 하나의 에이전트와 콘솔로 운영할 수 있다면 검토할 의향이 있습니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "active", "label": "적극 검토", "other": false}, {"id": "on_renewal", "label": "기존 솔루션 갱신 시점에 검토", "other": false}, {"id": "if_saving", "label": "비용이 줄어든다면 검토", "other": false}, {"id": "already", "label": "이미 통합 운영 중", "other": false}, {"id": "separate", "label": "별도 운영 선호", "other": false}]}, {"id": "aq_operate", "title": "백업·데이터 보호는 어떻게 운영하고 싶습니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "inhouse", "label": "내부 인력이 직접", "other": false}, {"id": "msp", "label": "파트너·MSP에 맡김", "other": false}, {"id": "mixed", "label": "혼합", "other": false}, {"id": "unknown", "label": "아직 정하지 않음", "other": false}]}, {"id": "aq_contact", "title": "에어키로부터 관련 정보 안내나 상담을 원하십니까?", "type": "single", "section": "스폰서 설문", "options": [{"id": "consult", "label": "예, 상담을 원합니다", "other": false}, {"id": "info", "label": "예, 관련 정보만 메일로 받고 싶습니다", "other": false}, {"id": "no", "label": "아니오", "other": false}]}]}], "settings": {"title": "쉐어드IT 2027 기업 IT 예산 설문", "prize": "이디야커피 카라멜마끼아또 HOT (L)", "winners": "300", "announce": "2027년 1월 중 개별 연락", "opens": "2026-12-17", "closes": "2026-12-31", "preview": "", "retention": "", "excludeVendors": ""}, "aliases": {"생성형 AI": ["생성형AI", "genai", "llm", "챗gpt", "chatgpt"], "랜섬웨어": ["랜섬", "랜섬웨어"], "AI 기반 해킹": ["ai해킹", "ai공격", "ai기반해킹"]}};
+const app=document.getElementById('app');
+const analysisDialog=document.getElementById('analysis-dialog');
+const giftImage='data:image/webp;base64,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';
+const draftKey='sharedit-survey-2027-draft-v2';
+const key='sharedit-survey-2027-guided-id';
+const sponsorDraftKey='sharedit-survey-2027-sponsor-draft';
+function uuid(){
+  if(crypto.randomUUID)return crypto.randomUUID();
+  const b=crypto.getRandomValues(new Uint8Array(16));
+  b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
+  return [...b].map((n,i)=>([4,6,8,10].includes(i)?'-':'')+n.toString(16).padStart(2,'0')).join('');
+}
+function readStore(k){try{return localStorage.getItem(k);}catch{return null;}}
+function writeStore(k,v){try{localStorage.setItem(k,v);}catch{}}
+function draftRead(storageKey=draftKey){try{return JSON.parse(readStore(storageKey)||'null');}catch{return null;}}
+const previousId=readStore(key);
+const id=previousId||uuid();
+let submissionId=draftRead()?.submissionId||uuid();
+writeStore(key,id);
+const state={view:'loading',cursor:0,answers:{},other:{},profile:{},contact:{},sponsorAnswers:{},sponsorOther:{},sponsor:null,
+  error:'',busy:false,group:'all',redo:false,overview:null,config:null,result:null,sharedUrl:'',status:'pending',commonConsent:{collect:false,marketing:false},sponsorConsent:{},sponsorContact:{},editContact:false};
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const set=(object,key,value)=>Object.defineProperty(object,key,{value,enumerable:true,writable:true,configurable:true});
+const join=(values,divider='')=>values.join(divider);
+const selected=(value,expected)=>Array.isArray(value) ? value.includes(expected) : value===expected;
+const b=(action,label,secondary=false,disabled=false,extra='')=>'<button type="button" class="btn'+(secondary?' secondary':'')+'" data-act="'+action+'" '+extra+(disabled?' disabled':'')+'>'+esc(label)+'</button>';
+const chip=(attr,value,label,on)=>'<button type="button" class="chip" '+attr+'="'+esc(value)+'" aria-pressed="'+on+'">'+esc(label)+'</button>';
+const err=()=>'<p class="error" id="error-line" role="alert">'+esc(state.error)+'</p>';
+const num=value=>Number.isFinite(value)?Math.round(value).toLocaleString('ko-KR'):'집계 중';
+async function rpc(name,...args){
+  const publicBoot=name==='loadSurvey'&&!previousId&&!args[1]&&!state.result;
+  const result=publicBoot?await fetch('/api/overview'):await fetch('/api/survey',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:name,args})
+  });
+  const data=await result.json();
+  if(!result.ok||!data.ok)throw new Error(data.message||'처리하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+  if(name==='loadSurvey')data.url=location.origin+'/';
+  return data;
+}
+let currentRoute='';
+function screenRoute(view){
+  if(['common','profile'].includes(view))return '/survey';
+  if(['result','sponsors'].includes(view))return '/'+view;
+  if(state.sponsor&&['sponsorIntro','sponsor','sponsorConsent','sponsorDone'].includes(view))
+    return '/sponsor/'+state.sponsor.id+(view==='sponsorDone'?'/done':'');
+  return '';
+}
+function go(view,cursor=0,historyMode='push'){
+  state.view=view;state.cursor=cursor;state.error='';render();persist();
+  if(!['loading','unavailable'].includes(view)){
+    const path=screenRoute(view);
+    if(path!==currentRoute&&historyMode!=='skip')window.history[historyMode+'State']({view},'',path||'/');
+    currentRoute=path;
+  }
+  window.scrollTo(0,0);app.querySelector('h1[tabindex="-1"],h2[tabindex="-1"]')?.focus({preventScroll:true});
+}
+function persist(){
+  if(['sponsor','sponsorConsent'].includes(state.view)){
+    const {view,cursor,sponsor,sponsorAnswers,sponsorOther}=state;
+    writeStore(sponsorDraftKey,JSON.stringify({view,cursor,sponsor:sponsor.id,sponsorAnswers,sponsorOther,revision:state.result.mine.revision}));
+    return;
+  }
+  if(!['common','profile'].includes(state.view))return;
+  const {cursor,view,answers,other,profile,redo}=state;
+  writeStore(draftKey,JSON.stringify({cursor,view,answers,other,profile,redo,revision:state.config.revision,submissionId}));
+}
+function currentQuestion(){
+  return state.view==='common'?state.config.common[state.cursor]:sponsorPath()[state.cursor];
+}
+function sponsorPath(){
+  return state.sponsor?sponsorBranch(state.sponsor.questions,state.result.mine.answers,state.sponsorAnswers):[];
+}
+function prefill(q){
+  const target=state.answers;
+  if(q.type==='allocation'&&!own(target,q.id)){
+    const base=target[q.prefill];
+    set(target,q.id,Object.fromEntries(q.options.map(o=>[o.id,base?.[o.id]||0])));
+    persist();
+  }
+}
+function choiceList(q,answer){
+  return '<div class="option-stack '+(q.type==='multi'?'multi':'')+'">'+join(q.options.map(o=>'<button type="button" class="option" data-option="'+esc(o.id)
+    +'" aria-pressed="'+selected(answer,o.id)+'"><span>'+esc(o.label)+'</span><span class="option-mark" aria-hidden="true"></span></button>'))+'</div>';
+}
+function questionBody(q,answer,other){
+  if(q.type==='short_text'){
+    const suggestions=state.overview?.wordCloud?.[q.id]?.map(x=>x.label);
+    const chips=suggestions?.length?suggestions.slice(0,8):q.suggestions;
+    return '<label class="field">응답 (30자 이내)<input data-write="short" maxlength="30" placeholder="예: 생성형 AI 도입, 랜섬웨어 대응" value="'+esc(answer)+'"></label>'
+      +'<div class="chips">'+join((chips||[]).map(x=>chip('data-suggest',x,x,x===answer)))+'</div>';
+  }
+  if(q.type==='allocation'){
+    const total=Object.values(answer||{}).reduce((a,v)=>a+v,0);
+    return '<p class="alloc-count" id="alloc-counter" aria-live="polite">'+allocationNotice(total)+'</p><div class="alloc">'
+      +join(q.options.map(o=>'<label class="alloc-row"><span>'+esc(o.label)+'</span><input type="range" min="0" max="100" step="10" '
+      +'data-range="'+esc(o.id)+'" value="'+(answer?.[o.id]||0)+'"><output data-count="'+esc(o.id)+'">'+(answer?.[o.id]||0)+'%</output></label>'))+'</div>';
+  }
+  if(['grid','likert'].includes(q.type)){
+    return '<div class="grids">'+join(q.options.map(o=>'<fieldset class="grid-row"><legend>'+esc(o.label)+'</legend><div class="chips">'
+      +join(q.levels.map(level=>'<button type="button" class="chip" data-grid="'+esc(o.id)+'" data-level="'+esc(level.id)
+      +'" aria-pressed="'+(answer?.[o.id]===Number(level.id))+'">'+esc(level.label)+'</button>'))+'</div></fieldset>'))+'</div>';
+  }
+  const hasOther=q.options.some(o=>o.other&&selected(answer,o.id));
+  return (q.type==='multi'?'<p class="intro-small">'+(q.max?'최대 '+q.max+'개까지 고를 수 있습니다':'해당하는 것을 모두 골라주세요')+'</p>':'')+choiceList(q,answer)
+    +(hasOther?'<label class="field">기타 응답<input data-write="other" maxlength="100" value="'+esc(other)+'"></label>':'');
+}
+function allocationNotice(total){return total===100?'합계 100%':total<100?'합계가 100%가 되도록 나눠 주세요. 남은 비율 '+(100-total)+'%':'합계 '+total+'%입니다. '+(total-100)+'%를 줄여 주세요.';}
+function questionReady(q){
+  const sponsor=state.view==='sponsor',values=sponsor?state.sponsorAnswers:state.answers,other=sponsor?state.sponsorOther:state.other;
+  try{validateQuestions([{...q,condition:null}],values,other);return true;}catch{return false;}
+}
+function progress(label,i,n){
+  return '<div class="step-head"><span>'+esc(label)+'</span><span>' +n+'문항 중 '+i+'번째'+'</span></div>'
+    +'<div class="progress" role="progressbar" aria-label="설문 진행률" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="'+i+'"><i style="width:'+(100*i/n)+'%"></i></div>';
+}
+function viewQuestion(sponsor){
+  const path=sponsor?sponsorPath():state.config.common;
+  const q=path[state.cursor];
+  if(!q)return sponsor?sponsorIntro():profileView();
+  if(!sponsor)prefill(q);
+  const values=sponsor?state.sponsorAnswers:state.answers;
+  const notes=sponsor?state.sponsorOther:state.other;
+  const label=sponsor?state.sponsor.name:q.section;
+  return '<div class="narrow">'+progress(label,state.cursor+1,path.length)+(sponsor?prizeStrip():'')+'<section class="step-card"><p class="q-meta">'+esc(label)
+    +'</p><h2 tabindex="-1">'+esc(q.title)+'</h2>'+(q.description?'<p class="intro-small">'+esc(q.description)+'</p>':'')
+    +questionBody(q,values[q.id],notes[q.id])+err()+'<div class="step-actions">'+b('previous','이전',true,state.busy)
+    +b('next',state.busy?'저장 중…':'다음',false,state.busy||!questionReady(q))+'</div></section></div>';
+}
+const fields=[['company','회사명','text','organization'],['name','성명','text','name'],['dept','부서','text','off'],
+  ['title','직급','text','organization-title'],['email','이메일','email','email'],['mobile','휴대폰 번호','tel','tel-national'],['phone','일반 전화번호 (선택)','tel','off']];
+function contactReady(values){
+  return fields.slice(0,6).every(([id])=>Boolean(values[id]?.trim()))
+    && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email||'')
+    && /^(?:\+82[-\s]?)?0?1[016789](?:[-\s]?\d){7,8}$/.test(values.mobile||'')
+    && (!values.phone||/^\+?[\d() -]{7,22}$/.test(values.phone));
+}
+function profileReady(){
+  return state.config.profile.every(q=>Boolean(state.profile[q.id]))&&contactReady(state.contact)&&state.commonConsent.collect;
+}
+function contactFields(values,attr){
+  return '<div class="contact-grid">'+join(fields.map(([id,label,type,autocomplete])=>'<label class="field">'+esc(label)+'<input type="'+type
+    +'" '+attr+'="'+id+'" autocomplete="'+autocomplete+'" maxlength="160" '+(id==='phone'?'':'required')+' value="'+esc(values[id])+'"></label>'))+'</div>';
+}
+const policyList=items=>'<ul class="policy-lines">'+join(items.map(line=>'<li>'+esc(line)+'</li>'))+'</ul>';
+function consentCheck(name,label,items){
+  return '<div class="consent-item"><label class="check-line"><input type="checkbox" data-common-consent="'+name+'" '+(state.commonConsent[name]?'checked':'')+
+    (name==='collect'?' required':'')+'><span>'+label+'</span></label><details><summary>자세히 보기</summary>'+policyList(items)+'</details></div>';
+}
+function profileView(){
+  const total=state.config.common.length;
+  return '<div class="narrow">'+progress('응답자 정보',total,total)+'<section class="step-card"><h2 tabindex="-1">결과를 보기 전에 회사 정보와 연락처를 입력해 주세요</h2>'
+    +'<p class="intro-small">같은 규모, 같은 업종 회사와 비교하는 데 씁니다. 개별 응답은 공개하지 않고 비교 결과에는 통계로만 반영합니다.</p>'
+    +join(state.config.profile.map(q=>'<fieldset><legend>'+esc(q.title)+'</legend><div class="chips">'+join(q.options.map(o=>
+      '<button type="button" class="chip" data-profile="'+esc(q.id)+'" data-value="'+esc(o.id)+'" aria-pressed="'+(state.profile[q.id]===o.id)+'">'+esc(o.label)+'</button>'))+'</div></fieldset>'))
+    +'<section class="form-divider"><h3>연락처</h3><p class="intro-small">설문 결과 보고서를 보내드리는 데 필요한 정보입니다. 스폰서에게는 스폰서 설문에서 따로 동의하신 경우에만 제공됩니다.</p>'
+    +contactFields(state.contact,'data-contact')+'</section><section class="form-divider"><h3>개인정보 동의</h3>'
+    +consentCheck('collect','[필수] 개인정보 수집 및 이용에 동의합니다',[
+      '수집 및 이용 주체: (주)쉐어드커뮤니케이션(쉐어드IT)',
+      '수집 및 이용 목적: 설문 응답 관리, 설문 결과 보고서 발송, 스폰서 설문 참여자 경품 추첨과 당첨자 안내',
+      '수집 항목: 회사명, 성명, 부서, 직급, 이메일, 휴대폰 번호, 전화번호, 업무 분야',
+      '보유 및 이용 기간: 수집일로부터 1년(목적을 달성하면 지체 없이 파기)',
+      '동의를 거부할 권리가 있으며, 거부하시면 설문 결과 확인과 경품 추첨 참여가 어렵습니다.'
+    ])+consentCheck('marketing','[선택] 쉐어드IT의 뉴스레터와 행사 안내를 받겠습니다',[
+      '이용 목적: 쉐어드IT 뉴스레터, 행사와 세미나 안내(이메일, 전화)',
+      '이용 항목: 회사명, 성명, 이메일, 휴대폰 번호',
+      '보유 및 이용 기간: 동의를 철회할 때까지',
+      '동의하지 않아도 설문 참여와 결과 확인, 경품 추첨에는 영향이 없습니다.'
+    ])+'</section>'+err()+'<div class="step-actions">'+b('previous','이전',true,state.busy)+b('intake',state.busy?'저장 중…':'결과 확인하기',false,!profileReady()||state.busy)
+    +'</div></section></div>';
+}
+function map(stats,score=null,group='all',preview=false){
+  const cut=stats.cut||{ax:50,sec:50};
+  const cohort=stats.groups?.[group]||{count:0,points:[]};
+  const dots=cohort.points||[];
+  return '<div class="map"><div class="axis-y">보안 대비(보안 지수)</div><div class="plot" role="img" aria-label="가로 AX 지수, 세로 보안 지수'
+    +(score?', 내 점수 AX '+score.ax+'점, 보안 '+score.sec+'점':'')+'"><span class="line-x" style="left:'+cut.ax+'%"></span><span class="line-y" style="top:'+(100-cut.sec)+'%"></span>'
+    +'<span class="axis-label tr">100</span><span class="axis-label bl">0</span>'
+    +join(dots.map(p=>'<span class="dot" style="left:'+p.ax+'%;top:'+(100-p.sec)+'%;width:'+Math.min(14,6+p.count)+'px;height:'+Math.min(14,6+p.count)+'px"></span>'))
+    +(score?'<span class="dot mine" style="left:'+score.ax+'%;top:'+(100-score.sec)+'%"></span>':'')+'</div><div class="axis-x">AI 활용(AX 지수)</div></div><p class="map-note">'
+    +(preview?(cohort.count<30?'응답이 30건 이상 모이면 다른 회사 분포가 표시됩니다':'IT 담당자 '+num(cohort.count)+'명의 응답 분포입니다.')
+      :cohort.count<5?'비교할 응답이 아직 5건이 되지 않습니다':'회색 점은 비교 그룹의 응답입니다. 파란 점은 내 위치입니다.')+'</p>';
+}
+function surveyDates(settings){
+  const format=(date,includeYear)=>{
+    const [year,month,day]=date.split('-').map(Number);
+    const weekday='일월화수목금토'[new Date(Date.UTC(year,month-1,day)).getUTCDay()];
+    return (includeYear?year+'년 ':'')+month+'월 '+day+'일('+weekday+')';
+  };
+  return settings.opens&&settings.closes?'설문 기간 '+format(settings.opens,true)+' - '+format(settings.closes,false):'';
+}
+function statusMessage(status){
+  if(status==='closed')return '설문이 마감되었습니다. 참여해 주셔서 감사합니다.';
+  return '설문이 아직 시작되지 않았습니다.';
+}
+function home(){
+  const group=new Map();
+  for(const q of state.config.common)group.set(q.section,(group.get(q.section)||0)+1);
+  const draft=draftRead(),resume=draft&&draft.revision===state.config.revision;
+  return '<section class="hero"><div class="container hero-in"><div><h1 tabindex="-1">2027년 IT 예산,<br><span>다른 회사는 어디에 쓸까요?</span></h1>'
+    +'<p class="intro-copy">2026년에 쓴 IT 예산과 2027년 계획을 알려주세요. 응답을 마치면 같은 규모, 같은 업종 회사와 비교한 결과를 바로 보여드립니다. 업무에 AI를 얼마나 활용하는지, 보안 대비는 어느 정도인지도 함께 확인할 수 있습니다.</p>'
+    +'<p class="survey-period"><span aria-hidden="true">📅</span><strong>'+esc(surveyDates(state.config.settings))+'</strong></p><div class="actions">'+(state.status==='open'?b('start',resume?'이어서 응답하기':'설문 시작하기'):'<p class="status-message">'+(state.booting?'설문을 준비하고 있습니다.':statusMessage(state.status))+'</p>')
+    +(state.result?b('results','내 결과 다시 보기',true):'')+'</div><ul class="facts"><li>약 7분 소요</li><li>응답 직후 결과 확인</li><li>개별 응답은 공개하지 않음</li></ul></div>'
+    +'<section class="map-panel"><div class="map-head"><h3>기업 IT 응답 지도</h3></div>'+(state.booting?'':'<p class="count-copy">지금까지 IT 담당자 <strong>'+num(state.overview.count)+'</strong>명이 응답했습니다</p>')
+    +map(state.overview,null,'all',true)+'</section></div></section><div class="container sections">'
+    +join([...group].map(([name,n])=>'<div class="section-tile"><small>'+n+'문항</small>'+esc(name)+'</div>'))+'</div>';
+}
+function sponsorLogo(s){
+  return s.logo?'<img src="'+esc(s.logo)+'" alt="'+esc(s.name)+' 로고" referrerpolicy="no-referrer">':'<strong>'+esc(s.name)+'</strong>';
+}
+function sponsorCards(sponsors){
+  const focus=state.result.mine.answers.focus_2027||[];
+  return join(sponsors.map(s=>{
+    const done=state.result.completed.includes(s.id);
+    const relevant=s.related.some(k=>focus.includes(k));
+    return '<article class="sponsor-card'+(done?' completed':'')+'"><div class="sponsor-logo">'+sponsorLogo(s)+'</div><div class="sponsor-content">'
+      +'<h3>'+esc(s.tag)+'</h3><p>'+esc(s.shortIntro||s.tag)+'</p>'
+      +(relevant?'<span class="interest">내 관심 분야</span>':'')+'<small>'+s.questions.length+'문항, 약 '+s.time+'분</small>'
+      +'<div class="sponsor-actions">'+(done?'<span class="done-tag">참여 완료</span>':b('sponsor-open',s.name+' 설문 참여하기',false,state.result.status!=='open','data-sponsor="'+esc(s.id)+'"'))+'</div></div></article>';
+  }));
+}
+function lottery(){
+  const r=state.result;
+  const eligible=r.consent.delivery==='yes'&&Object.values(r.consent.shares||{}).includes('yes')
+    && (r.config.settings.excludeVendors!=='yes'||!['it_vendor','it_dist'].includes(r.mine.profile.industry));
+  const caption=eligible?'추첨 대상에 포함되었습니다.':r.completed.length?
+    '개인정보 제공이나 경품 발송 위탁에 동의하지 않아 아직 추첨 대상이 아닙니다. 다른 스폰서 설문을 제출할 때 동의하시면 추첨 대상에 포함됩니다.':
+    '스폰서 설문에 참여하면 추첨 대상에 포함됩니다.';
+  return {eligible,caption};
+}
+function prizeDetails(){
+  const settings=state.result?.currentSettings||state.config.settings;
+  return {product:settings.prize||'이디야커피 카라멜마끼아또 HOT (L)',count:Number(settings.winners)||300,
+    announce:settings.announce||'2027년 1월 중 개별 연락'};
+}
+function prizeStrip(){
+  const p=prizeDetails();
+  return '<aside class="prize-strip"><span class="mini-gift"><img src="'+giftImage+'" alt="" width="56" height="56"></span>'
+    +'<p>스폰서 설문에 참여하면 이디야커피 카라멜마끼아또 기프티콘 추첨 대상이 됩니다('+num(p.count)+'명)</p></aside>';
+}
+function giftCard(){
+  const p=prizeDetails(), status=lottery(), n=num(p.count);
+  return '<section class="gift-ticket" aria-labelledby="prize-heading"><div class="ticket-body">'
+    +'<div class="ticket-visual"><span class="ticket-ribbon">추첨 <b>'+n+'명</b></span><div class="gift-halo">'
+    +'<span class="spark" aria-hidden="true">✧</span><span class="spark" aria-hidden="true">•</span><span class="spark" aria-hidden="true">✦</span>'
+    +'<span class="spark" aria-hidden="true">•</span><span class="spark" aria-hidden="true">✧</span>'
+    +'<img src="'+giftImage+'" alt="'+esc(p.product)+'" width="350" height="350"></div></div>'
+    +'<div class="ticket-copy"><p class="ticket-kicker">스폰서 설문 참여 경품</p><h2 id="prize-heading">추첨으로 '+n+'명께<br>커피 한 잔을 드립니다</h2>'
+    +'<p class="ticket-product">'+esc(p.product)+'</p><p class="ticket-type">모바일 기프티콘</p>'
+    +'<p class="ticket-announcement"><strong>발표</strong> '+esc(p.announce)+'</p></div></div>'
+    +'<div class="ticket-details"><ol class="ticket-steps"><li><span aria-hidden="true">1</span>스폰서 설문에 참여</li>'
+    +'<li><span aria-hidden="true">2</span>제출할 때 개인정보 제공과 경품 발송에 동의</li>'
+    +'<li><span aria-hidden="true">3</span>추첨 후 당첨자께 개별 연락</li></ol>'
+    +'<p class="ticket-status'+(status.eligible?' eligible':'')+'"><span aria-hidden="true">'+(status.eligible?'✓':'ⓘ')+'</span>'
+    +esc(status.caption)+'</p><ul class="ticket-notes"><li>스폰서 설문을 많이 완료할수록 당첨 확률이 높아집니다. 필요한 동의를 완료한 스폰서 설문 1건당 응모권 1장이 추가되며, 당첨은 1인 1회입니다.</li>'
+    +'<li>당첨되신 분께는 2027년 1월 중 처음 입력하신 휴대폰 번호로 기프티콘을 보내드립니다.</li>'
+    +'<li>상품 이미지는 실제와 다를 수 있으며, 매장 사정에 따라 같은 금액의 다른 상품으로 바뀔 수 있습니다.</li></ul></div></section>';
+}
+function sponsorPanel(){
+  const r=state.result;
+  return '<div class="container results sponsors-page"><h1 tabindex="-1">스폰서 설문</h1>'+giftCard()
+    +'<p class="intro-small">관심 있는 분야를 골라 설문에 참여해 주세요. 설문마다 2-3분이면 끝나고, 여러 스폰서 설문에 모두 참여하실 수 있습니다.</p>'
+    +(r.status==='open'?'':'<p class="status-message">'+statusMessage(r.status)+'</p>')+'<div class="sponsor-grid">'
+    +sponsorCards(r.config.sponsors)+'</div><div class="return-row">'+b('results','내 결과 다시 보기',true)+'</div></div>';
+}
+function comparisonRow(label, mine, peer,unit){
+  const line=(v,cls)=>Number.isFinite(v)?'<i class="'+cls+'" style="width:'+Math.max(0,Math.min(100,v))+'%"></i>':'';
+  return '<div class="meter"><span>'+esc(label)+'</span><span class="bars">'+line(mine,'')+line(peer,'peer')+'</span><span>'
+    +(Number.isFinite(mine)?num(mine)+unit:'—')+' / '+(Number.isFinite(peer)?num(peer)+unit:'—')+'</span></div>';
+}
+function cloud(title,id){
+  const r=state.result,own=keyword(r.mine.answers[id]||'');
+  const aliases=Object.entries(r.config.aliases).find(([k,a])=>[k,...a].map(keyword).includes(own));
+  const terms=r.stats.wordCloud[id]||[];
+  return '<section class="panel"><h3>'+title+'</h3>'+(terms.length?'<div class="cloud">'
+    +join(terms.map((entry,i)=>'<span class="'+(entry.key===(aliases?keyword(aliases[0]):own)?'own':'')+'" style="font-size:'
+      +Math.max(16,29-i*.55)+'px">'+esc(entry.label)+'</span>'))+'</div>':'<p>응답이 20건 이상 모이면 표시됩니다</p>')+'</section>';
+}
+function distributions(qs,mode){
+  const {stats,mine}=state.result;
+  return join(qs.map(q=>{
+    const values=stats.distribution?.[q.id];
+    if(!values)return '';
+    const answer=mine.answers[q.id];
+    const matrix=['grid','likert'].includes(q.type);
+    const options=q.type==='multi'?q.options.slice().sort((a,b)=>values[b.id]-values[a.id]):q.options;
+    const mineRate=q.type==='single'&&Number.isFinite(values[answer])?'<p>나와 같은 답을 고른 비율 '+values[answer]+'%</p>':'';
+    const lines=join(options.map(o=>{
+      const marked=matrix?Number.isInteger(answer?.[o.id]):selected(answer,o.id);
+      const myLevel=matrix&&marked?' / 내 답 '+(q.levels.find(l=>Number(l.id)===answer[o.id])?.label||''):'';
+      return '<li class="'+(marked?'marked':'')+'">'+esc(o.label)+' '+values[o.id]+'%'+esc(myLevel)+'</li>';
+    }));
+    const help=q.type==='grid'?'팀 단위 이상 활용 비율':q.type==='likert'?'그렇다 이상 응답 비율':'';
+    return mode==='plain'?'<p><strong>'+esc(q.title)+'</strong></p>'+(help?'<p class="empty">'+help+'</p>':'')+'<ul>'+lines+'</ul>'
+      :'<details><summary>'+esc(q.title)+'</summary>'+mineRate+(help?'<p class="empty">'+help+'</p>':'')+'<ul>'+lines+'</ul></details>';
+  }));
+}
+function resultPage(){
+  const r=state.result;
+  const stats=r.stats, score=r.mine.scores, d=stats.type;
+  const difference=score?score.confidence-score.readiness:0;
+  const mapTabs=[['all','전체'],['size','같은 규모'],['industry','같은 업종'],['job','같은 직무']];
+  const panel=(id,title)=>'<section class="panel"><h3>'+title+'</h3>'+
+    (distributions(r.config.common.filter(q=>q.id===id),'plain')||'<p>비교할 응답이 아직 5건이 되지 않습니다</p>')+'</section>';
+  const sponsorCTA=(large=false)=>r.config.sponsors.length?b('sponsors','스폰서 설문 참여하고 경품 받기',false,false,large?'id="sponsor-next"':''):'';
+  const peerNote=(value,unit)=>Number.isFinite(value)?'같은 규모 회사 중앙값 '+num(value)+unit:'같은 규모 회사 응답이 5건 이상 모이면 비교해 드립니다';
+  const used=distributions(r.config.common,'details');
+  return '<div class="container results"><div class="result-hero"><section class="result-type"><p class="eyebrow">나의 IT 설문 결과</p><h1 tabindex="-1">'
+    +(d?'우리 회사는 “'+esc(d.name)+'”입니다':'공통 설문 제출 완료')+'</h1><p>'+(d?esc(d.description):'설문 응답이 저장되었습니다.')+'</p>'
+    +(score?'<div class="scores"><article>AX 지수<b>'+score.ax+'</b></article><article>보안 지수<b>'+score.sec+'</b></article></div>':'')
+    +'<div class="type-cta">'+sponsorCTA()+'</div></section><section class="map-panel result-map"><h3>AI 활용과 보안 대비, 다른 회사와 비교하면?</h3><div class="chips" aria-label="비교 대상">'
+    +join(mapTabs.map(([v,t])=>chip('data-group',v,t,state.group===v)))+'</div><div id="compare-map">'+map(stats,score,state.group)+'</div></section></div>'
+    +'<div class="metric-grid result-section"><section class="panel"><h3>직원 한 명당 IT 예산(추정)</h3>'
+    +(Number.isFinite(stats.budget.mine)?'<span class="metric">'+num(stats.budget.mine)+'만원</span><p>'+peerNote(stats.budget.peer,'만원')+'</p>'
+      :'<p>예산을 “잘 모르겠음”으로 답해 비교에서 제외했습니다</p>')+'</section>'
+    +'<section class="panel"><h3>IT 담당자 한 명이 맡는 직원 수(추정)</h3><span class="metric">'+(Number.isFinite(stats.staffing.mine)?num(stats.staffing.mine)+'명':'—')
+    +'</span><p>'+peerNote(stats.staffing.peer,'명')+'</p></section>'
+    +'<section class="panel"><h3>2027년 IT 예산을 늘리는 회사</h3>'
+    +(Number.isFinite(stats.budget.increasing)?'<span class="metric">'+num(stats.budget.increasing)+'%</span>':'<p>비교할 응답이 아직 5건이 되지 않습니다</p>')+'</section></div>'
+    +'<p class="map-note">예산과 인원은 고른 구간의 중간값으로 계산한 값입니다</p>'
+    +(stats.alloc.some(x=>x.mine!==null)?'<div class="detail-grid result-section"><section class="panel"><h3>IT 예산을 어디에 쓰는지 비교</h3><p>우리 회사 / 같은 규모 회사 평균</p><div class="meters">'
+      +join(stats.alloc.map(x=>comparisonRow(x.label,x.mine,x.peer,'%')))+'</div></section><section class="panel"><h3>2026년 대비 2027년 비중 변화</h3><p>우리 회사 / 전체 평균</p><div class="meters">'
+      +join(stats.alloc.map(x=>'<div class="meter"><span>'+esc(x.label)+'</span><span></span><span>'+delta(x.change)+' / '+delta(x.peerChange)+'</span></div>'))
+      +'</div></section></div>':'')
+    +'<div class="detail-grid result-section">'+cloud('2026년 가장 큰 IT 이슈','issue_2026')+cloud('2027년 가장 주목하는 이슈와 프로젝트','issue_2027')+'</div>'
+    +'<div class="detail-grid result-section">'+panel('ax_grid','업무별로 AI를 팀 단위 이상 활용하는 회사 비율')+panel('ai_policy','외부 AI 서비스 사용 정책')+'</div>'
+    +'<div class="detail-grid result-section">'+panel('sec_controls','보안 체계별 도입 비율')+panel('incident','지난 1년간 겪은 보안 사고')+'</div>'
+    +(score?'<section class="panel result-section"><h3>스스로 평가한 보안 수준과 실제 갖춘 보안 체계</h3>'
+      +'<p>스스로 평가한 보안 수준 '+score.confidence+'점 / 실제 갖춘 보안 체계 '+score.readiness+'점</p>'
+      +(Math.abs(difference)>=20?'<p>'+(difference>0?'실제 갖춘 보안 체계보다 스스로 높게 평가하고 있습니다':'실제 갖춘 보안 체계에 비해 스스로 낮게 평가하고 있습니다')+'</p>':'')+'</section>':'')
+    +'<section class="panel faq result-section"><h3>문항별 응답 분포</h3>'+(used||'<p>비교할 응답이 아직 5건이 되지 않습니다</p>')+'</section>'
+    +'<div class="actions">'+b('share','동료 IT 담당자에게 설문 링크 보내기',true)+(r.status==='open'?b('redo','공통 설문 다시 응답',true):'')
+    +'</div><p id="announcer" role="status"></p><div class="result-next">'+(r.config.sponsors.length?prizeStrip():'')+sponsorCTA(true)+'</div></div>';
+}
+function delta(value){return Number.isFinite(value)?(value>0?'+':'')+num(value)+'%p':'—';}
+function sponsorIntro(){
+  const s=state.sponsor;
+  return '<div class="narrow">'+prizeStrip()+'<section class="step-card"><div class="sponsor-logo intro-logo">'+sponsorLogo(s)+'</div>'
+    +'<h2 tabindex="-1">'+esc(s.tag)+'</h2><p class="intro-small">'+s.questions.length+'문항, 약 '+s.time+'분</p>'
+    +'<p class="intro-small pre">'+esc(s.description)+'</p><div class="actions">'+b('sponsor-start','설문 시작하기')+b('sponsors','스폰서 설문 목록으로 돌아가기',true)+'</div></section></div>';
+}
+function sponsorDone(){
+  const r=state.result,s=state.sponsor;
+  const remaining=r.config.sponsors.filter(item=>!r.completed.includes(item.id)).length;
+  const eligibility=r.consent.shares[s.id]!=='yes'?'개인정보 제공에 동의하지 않아 이 설문은 추첨 대상으로 인정되지 않습니다.':
+    r.consent.delivery!=='yes'?'경품 발송 위탁에 동의하지 않아 추첨 대상에 포함되지 않았습니다. 다른 스폰서 설문을 제출할 때 동의하시면 추첨 대상에 포함됩니다.':
+    lottery().eligible?'기프티콘 추첨 대상에 포함되었습니다.':'현재 응답은 추첨 대상에 포함되지 않습니다.';
+  return '<div class="narrow">'+prizeStrip()+'<section class="step-card"><h2 tabindex="-1">'+esc(remaining?s.name+' 설문 참여가 완료되었습니다.':'모든 스폰서 설문에 참여해 주셔서 감사합니다')+'</h2>'
+    +'<p class="intro-small">'+esc(eligibility)+(remaining?' 다른 스폰서 설문을 완료하고 필요한 동의에 체크하면 응모권이 1장 더 추가됩니다. 남은 설문은 '+remaining+'개입니다.':
+      ' 당첨되신 분께는 2027년 1월 중 개별로 연락드립니다.')+'</p>'
+    +'<div class="actions">'+(remaining?b('sponsors','다른 스폰서 설문 보러 가기'):'')+b('results','내 결과 다시 보기',Boolean(remaining))+'</div></section></div>';
+}
+function consentRadios(name){
+  return '<div class="radio-choices">'+join([['yes','예'],['no','아니오']].map(([code,label])=>'<label><input type="radio" name="'+name
+    +'" data-sponsor-consent="'+name+'" value="'+code+'" '+(state.sponsorConsent[name]===code?'checked':'')+'><span>'+label+'</span></label>'))+'</div>';
+}
+function sponsorConsentReady(){
+  return ['delivery','share'].every(key=>['yes','no'].includes(state.sponsorConsent[key]))&&contactReady(state.sponsorContact);
+}
+function sponsorConsentView(){
+  const s=state.sponsor,c=state.sponsorContact;
+  const retention=s.retention||state.result.config.settings.retention||'제공받은 날로부터 1년 또는 동의를 철회할 때까지(먼저 도래하는 시점에 파기)';
+  return '<div class="narrow"><section class="step-card"><p class="q-meta">'+esc(s.name)+'</p><h2 tabindex="-1">개인정보 제공 동의</h2>'
+    +'<p class="intro-small">연락처는 처음에 입력하신 정보를 사용합니다.</p><div class="contact-summary">'
+    +(state.editContact?contactFields(c,'data-sponsor-contact'):'<dl>'+join([['회사명','company'],['성명','name'],['이메일','email'],['휴대폰 번호','mobile']]
+      .map(([label,key])=>'<div><dt>'+label+'</dt><dd>'+esc(c[key])+'</dd></div>'))+'</dl>')
+    +'<button type="button" class="text-btn" data-act="edit-contact">'+(state.editContact?'연락처 확인':'수정')+'</button></div>'
+    +'<fieldset class="consent-item"><legend>개인정보 처리 위탁 동의(선택)</legend>'
+    +(state.result.consent.delivery?'<p class="policy-summary">이전 스폰서 설문에서 고른 답입니다. 필요하면 바꿀 수 있습니다.</p>':'')
+    +policyList(['수탁자: (주)쉐어드커뮤니케이션','수집 및 이용 목적: 기프티콘 및 경품 발송','수집 항목: 휴대폰 번호, 이메일 주소',
+      '휴대폰 번호는 기프티콘 발송에 활용하며, 이메일 주소는 경품 당첨자의 경품 발송 주소를 확인하는 데 사용합니다.',
+      '보유 및 이용 기간: 경품 발송 완료 후 1개월 이내 파기','동의를 거부할 권리가 있으며, 동의 거부 시 설문조사 상품이 제공되지 않습니다.'])
+    +consentRadios('delivery')+'</fieldset>'
+    +'<fieldset class="consent-item"><legend>개인정보 제3자 제공 동의(선택)</legend>'
+    +policyList(['이 설문에 응답하신 분의 정보는 아래 기업에 제공됩니다. 다른 스폰서에는 제공되지 않습니다.',
+      '제공받는 자: '+s.name,
+      '이용 목적: 뉴스레터, 행사와 세미나, 제품정보, 특별판매, 교육 관련 정보 등 이메일 및 전화 안내, 그 밖의 새로운 서비스 안내 및 마케팅 활동',
+      '제공 항목: 회사명, 성명, 부서, 직급, 이메일, 휴대폰 번호, 전화번호, 업무 분야','보유 및 이용 기간: '+retention,
+      '동의를 거부할 권리가 있으며, 거부하시면 '+s.name+'이 관련 정보나 혜택을 제공하지 않습니다. 이 경우 이 설문은 경품 추첨 대상 조건으로 인정되지 않습니다.'])
+    +consentRadios('share')+'</fieldset>'+err()+'<div class="step-actions">'+b('back-sponsor-question','이전',true,state.busy)
+    +b('send-sponsor',state.busy?'저장 중…':'제출하기',false,state.busy||!sponsorConsentReady())+'</div></section></div>';
+}
+function render(){
+  const view={
+    home,common:()=>viewQuestion(false),profile:profileView,result:resultPage,sponsors:sponsorPanel,sponsorIntro,sponsor:()=>viewQuestion(true),sponsorConsent:sponsorConsentView,sponsorDone,
+    loading:()=>'<div class="narrow"><p role="status">설문을 불러오는 중입니다.</p></div>',
+    unavailable:()=>'<div class="narrow">'+err()+b('retry','다시 불러오기')+'</div>'
+  };
+  app.innerHTML=view[state.view]();
+  app.setAttribute('aria-busy',String(state.view==='loading'));
+}
+function soloUpdate(){
+  const q=currentQuestion();
+  if(q&&['common','sponsor'].includes(state.view))app.querySelector('[data-act=next]').disabled=!questionReady(q)||state.busy;
+  if(state.view==='profile')app.querySelector('[data-act=intake]').disabled=!profileReady()||state.busy;
+  if(state.view==='sponsorConsent')app.querySelector('[data-act=send-sponsor]').disabled=!sponsorConsentReady()||state.busy;
+}
+function next(){
+  if(state.busy)return;
+  const q=currentQuestion();
+  if(!q||!questionReady(q))return;
+  if(state.view==='sponsor'){
+    if(state.cursor>=sponsorPath().length-1)enterSponsorConsent();
+    else go('sponsor',state.cursor+1);
+  }else if(state.cursor>=state.config.common.length-1)go('profile');
+  else go('common',state.cursor+1);
+}
+function pruneSponsorDraft(){
+  const showing=new Set(sponsorPath().map(q=>q.id));
+  for(const values of [state.sponsorAnswers,state.sponsorOther])
+    for(const key of Object.keys(values))if(!showing.has(key))delete values[key];
+}
+function previous(){
+  if(state.busy)return;
+  if(state.view==='profile')go('common',state.config.common.length-1);
+  else if(state.cursor>0)go(state.view,state.cursor-1);
+  else go(state.view==='sponsor'?'sponsorIntro':'home');
+}
+async function enterSponsorConsent(){
+  state.busy=true;render();
+  try{
+    const data=await rpc('getSponsorContact',id);
+    state.sponsorContact=data.contact;state.editContact=false;
+    state.sponsorConsent={delivery:data.delivery,share:''};
+    state.busy=false;go('sponsorConsent',Math.max(0,sponsorPath().length-1));
+  }catch(e){state.error=e.message;state.busy=false;render();}
+}
+async function sendSponsor(){
+  if(!sponsorConsentReady())return;
+  state.busy=true;render();
+  try{
+    state.result=(await rpc('submitSponsor',{id,revision:state.result.mine.revision,sponsor:state.sponsor.id,
+      answers:state.sponsorAnswers,other:state.sponsorOther,contact:state.sponsorContact,consent:{
+        consent_delivery:state.sponsorConsent.delivery,consent_share:state.sponsorConsent.share
+      }})).result;
+    state.sponsorContact={};state.sponsorConsent={};state.editContact=false;
+    writeStore(sponsorDraftKey,'null');state.busy=false;go('sponsorDone');
+  }catch(e){state.error=e.message;state.busy=false;render();}
+}
+async function sendCommon(){
+  if(!profileReady())return;
+  state.busy=true;render();
+  analysisDialog.showModal();
+  try{
+    const out=await rpc('submitSurvey',{id,revision:state.config.revision,answers:state.answers,other:state.other,profile:state.profile,
+      contact:state.contact,requestId:submissionId,redo:state.redo,consent:{consent_collect:'yes',consent_marketing:state.commonConsent.marketing?'yes':'no'}});
+    state.result=out.result;state.contact={};state.redo=false;writeStore(draftKey,'null');
+    state.busy=false;analysisDialog.close();go('result');
+  }catch(e){state.error=e.message;state.busy=false;analysisDialog.close();render();app.querySelector('[data-act=intake]')?.focus();}
+}
+async function start(){
+  if(state.status!=='open')return;
+  const draft=draftRead();
+  if(draft&&draft.revision===state.config.revision){
+    state.answers=draft.answers||{};state.other=draft.other||{};state.profile=draft.profile||{};state.redo=Boolean(draft.redo);
+    return go(draft.view==='profile'?'profile':'common',Math.min(state.config.common.length-1,draft.cursor||0));
+  }
+  if(state.result)return go('result');
+  go('common');
+}
+function initialHash(){return Promise.resolve(location.pathname==='/'?'':location.pathname);}
+function restoreRoute(hash){
+  if(hash==='/result'&&state.result){go('result',0,'skip');return true;}
+  if(hash==='/sponsors'&&state.result){go('sponsors',0,'skip');return true;}
+  const match=/^\/sponsor\/([\w+-]+)(\/done)?$/.exec(hash);
+  const sponsor=match&&state.result?.config.sponsors.find(item=>item.id===match[1]);
+  if(sponsor){
+    if(state.result.completed.includes(sponsor.id)){state.sponsor=sponsor;go('sponsorDone',0,'skip');return true;}
+    if(state.result.status==='open'){
+      if(state.sponsor?.id!==sponsor.id)Object.assign(state,{sponsor,sponsorAnswers:{},sponsorOther:{}});
+      go('sponsorIntro',0,'skip');return true;
+    }
+  }
+  if(hash==='/survey'&&draftRead()&&state.status==='open'){currentRoute=hash;start();return true;}
+  return false;
+}
+async function initialize(){
+  if(location.pathname==='/'){
+    state.config=window.startingSurvey;state.status='pending';
+    state.overview={count:null,groups:{all:{count:0,points:[]}},cut:{ax:50,sec:50}};
+    state.booting=true;go('home',0,'skip');
+  }else go('loading');
+  try{
+    const draft=draftRead();
+    const [out,hash]=await Promise.all([rpc('loadSurvey',id,draft?.revision||''),initialHash()]);
+    state.booting=false;state.config=out.config;state.overview=out.overview;state.result=out.restored;state.sharedUrl=out.url||'';state.status=out.status||'open';
+    document.getElementById('brand-title').textContent=state.config.settings.title||'2027 기업 IT 예산 설문';
+    const sponsorDraft=draftRead(sponsorDraftKey);
+    if(hash!='/result'&&hash!='/sponsors'&&state.status==='open'&&sponsorDraft&&state.result&&sponsorDraft.revision===state.result.mine.revision&&
+        !state.result.completed.includes(sponsorDraft.sponsor)){
+      const sponsor=state.result.config.sponsors.find(s=>s.id===sponsorDraft.sponsor);
+      if(sponsor){
+        Object.assign(state,{sponsor,sponsorAnswers:sponsorDraft.sponsorAnswers||{},sponsorOther:sponsorDraft.sponsorOther||{}});
+        pruneSponsorDraft();
+        go('sponsor',Math.min(sponsorPath().length-1,sponsorDraft.cursor||0));
+        if(sponsorDraft.view==='sponsorConsent')await enterSponsorConsent();
+        return;
+      }
+    }
+    if(!restoreRoute(hash)){
+      currentRoute=hash;
+      go('home',0,'replace');
+    }
+    window.addEventListener('popstate',()=>{
+      if(state.busy)return;
+      const path=location.pathname==='/'?'':location.pathname;
+      if(!restoreRoute(path)){currentRoute=path;go('home',0,'replace');}
+    });
+  }catch(e){state.error=e.message;state.view='unavailable';render();}
+}
+async function redo(){
+  submissionId=uuid();
+  writeStore(draftKey,'null');
+  try {
+    const fresh=await rpc('loadSurvey',id,'');
+    state.config=fresh.config;state.overview=fresh.overview;state.status=fresh.status||'open';
+    if(state.status!=='open')return go('home');
+    Object.assign(state,{answers:{},other:{},profile:{},contact:{},commonConsent:{collect:false,marketing:false},redo:true});
+    go('common');
+  }catch(e){const message=document.getElementById('announcer');if(message)message.textContent=e.message;}
+}
+function share(){
+  const alert=document.getElementById('announcer');
+  if(!state.sharedUrl){alert.textContent='설문 공유 주소가 아직 준비되지 않았습니다.';return;}
+  const fallback=()=>{alert.innerHTML='<a href="'+esc(state.sharedUrl)+'" target="_blank" rel="noopener">설문 링크 열기</a>';};
+  if(!navigator.clipboard){fallback();return;}
+  navigator.clipboard.writeText(state.sharedUrl).then(()=>{alert.textContent='링크를 복사했습니다';},fallback);
+}
+const actions={
+  start,previous,next,results:()=>go('result'),retry:initialize,share,redo,sponsors:()=>go('sponsors'),
+  'sponsor-start':()=>go('sponsor'),
+  'sponsor-open':e=>{
+    state.sponsor=state.result.config.sponsors.find(s=>s.id===e.dataset.sponsor);
+    if(!state.sponsor)return;
+    state.sponsorAnswers={};state.sponsorOther={};go('sponsorIntro');
+  },
+  intake:sendCommon,'send-sponsor':sendSponsor,
+  'back-sponsor-question':()=>go('sponsor',Math.max(0,sponsorPath().length-1)),
+  'edit-contact':()=>{if(!state.editContact||contactReady(state.sponsorContact)){state.editContact=!state.editContact;state.error='';}else state.error='연락처 형식을 확인해 주세요.';render();}
+
+};
+app.addEventListener('click',event=>{
+  const button=event.target.closest('button');if(!button||button.disabled||state.busy)return;
+  const ds=button.dataset;
+  if(ds.act){actions[ds.act]?.(button);return;}
+  if(ds.group){
+    state.group=ds.group;
+    for(const el of app.querySelectorAll('[data-group]'))el.setAttribute('aria-pressed',String(el.dataset.group===state.group));
+    document.getElementById('compare-map').innerHTML=map(state.result.stats,state.result.mine.scores,state.group);return;
+  }
+  if(ds.profile){
+    set(state.profile,ds.profile,ds.value);
+    for(const el of app.querySelectorAll('[data-profile]'))if(el.dataset.profile===ds.profile)el.setAttribute('aria-pressed',String(el.dataset.value===ds.value));
+    persist();soloUpdate();return;
+  }
+  const q=currentQuestion();
+  if(!q||!['common','sponsor'].includes(state.view))return;
+  const response=state.view==='sponsor'?state.sponsorAnswers:state.answers;
+  if(ds.option!==undefined){
+    const value=ds.option;
+    if(q.type==='single')set(response,q.id,value);
+    if(q.type==='multi'){
+      const existing=response[q.id]||[];
+      let revised=existing.filter(k=>k!==value);
+      if(!existing.includes(value)){
+        revised=value===q.exclusive?[value]:[...existing.filter(k=>k!==q.exclusive),value];
+        if(q.max&&revised.length>q.max)return;
+      }
+      set(response,q.id,revised);
+    }
+    if(state.view==='sponsor')pruneSponsorDraft();
+    persist();render();
+    Array.from(app.querySelectorAll('[data-option]')).find(el=>el.dataset.option===value)?.focus({preventScroll:true});
+    if(q.type==='single'&&questionReady(q)){const index=state.cursor,view=state.view;setTimeout(()=>{
+      if(state.cursor===index&&state.view===view&&response[q.id]===value)next();
+    },300);}
+    return;
+  }
+  if(ds.suggest!==undefined){
+    set(response,q.id,ds.suggest);
+    app.querySelector('[data-write=short]').value=ds.suggest;
+    for(const el of app.querySelectorAll('[data-suggest]'))el.setAttribute('aria-pressed',String(el.dataset.suggest===ds.suggest));
+  }
+  if(ds.grid!==undefined){
+    set(response,q.id,{...(response[q.id]||{}),[ds.grid]:Number(ds.level)});
+    for(const el of app.querySelectorAll('[data-grid]'))if(el.dataset.grid===ds.grid)el.setAttribute('aria-pressed',String(el.dataset.level===ds.level));
+  }
+  persist();soloUpdate();
+});
+app.addEventListener('input',event=>{
+  const ds=event.target.dataset, value=event.target.value;
+  if(ds.contact){set(state.contact,ds.contact,value);soloUpdate();return;}
+  if(ds.sponsorContact){set(state.sponsorContact,ds.sponsorContact,value);soloUpdate();return;}
+  const q=currentQuestion();if(!q||!['common','sponsor'].includes(state.view))return;
+  const response=state.view==='sponsor'?state.sponsorAnswers:state.answers;
+  const other=state.view==='sponsor'?state.sponsorOther:state.other;
+  if(ds.write==='short')set(response,q.id,value);
+  if(ds.write==='other')set(other,q.id,value);
+  if(ds.range){
+    set(response[q.id],ds.range,Number(value));
+    const output=[...app.querySelectorAll('[data-count]')].find(el=>el.dataset.count===ds.range);
+    if(output)output.textContent=value+'%';
+    document.getElementById('alloc-counter').textContent=allocationNotice(Object.values(response[q.id]).reduce((a,n)=>a+n,0));
+  }
+  persist();soloUpdate();
+});
+app.addEventListener('change',event=>{
+  const {commonConsent,sponsorConsent}=event.target.dataset;
+  if(commonConsent)state.commonConsent[commonConsent]=event.target.checked;
+  if(sponsorConsent)state.sponsorConsent[sponsorConsent]=event.target.value;
+  if(commonConsent||sponsorConsent)soloUpdate();
+});
+analysisDialog.addEventListener('cancel',event=>event.preventDefault());
+setInterval(async()=>{
+  if(state.view!=='result'||state.busy)return;
+  try{
+    state.result=(await rpc('getResults',id)).result;
+    const container=document.getElementById('compare-map');
+    if(container)container.innerHTML=map(state.result.stats,state.result.mine.scores,state.group);
+    if(document.activeElement===document.body && window.scrollY<80)render();
+  }catch{}
+},60000);
+initialize();
+
+</script></body></html>

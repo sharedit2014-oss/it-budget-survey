@@ -1,0 +1,209 @@
+import { createHash } from 'node:crypto';
+import { validateQuestions,indexes,profileCut,classify,summarize,canCompare,normalizedMobile,publicSponsorCopy } from './engine.mjs';
+import { configRange,valuesRange } from './google.mjs';
+
+export const CONTACT_FIELDS=['company','name','dept','title','email','mobile','phone'];
+const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const affirmative=value=>value==='yes'||value==='no';
+const privateCacheMs=25_000;
+const dateFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'});
+export class UserError extends Error {
+  constructor(message,status=422){super(message);this.status=status;}
+}
+function hash(id){
+  if(typeof id!=='string'||!uuid.test(id))throw new UserError('설문 세션을 확인해 주세요.');
+  return createHash('sha256').update(id.toLowerCase()).digest('hex');
+}
+export function dates(cfg){
+  if(process.env.SURVEY_PREVIEW==='yes'&&(process.env.VERCEL_ENV==='preview'||process.env.NODE_ENV!=='production'))return 'open';
+  const date=dateFmt.format(new Date());
+  if(cfg.settings.closes&&date>cfg.settings.closes)return 'closed';
+  return cfg.settings.opens&&date<cfg.settings.opens?'pending':'open';
+}
+function ensureOpen(latest){
+  const status=dates(latest);
+  if(status==='closed')throw new UserError('설문이 마감되었습니다. 참여해 주셔서 감사합니다.',409);
+  if(status==='pending')throw new UserError('설문이 아직 시작되지 않았습니다.',409);
+}
+function cleanContact(input){
+  const out=Object.fromEntries(CONTACT_FIELDS.map(key=>[key,typeof input?.[key]==='string'?input[key].trim():'']));
+  if(CONTACT_FIELDS.slice(0,6).some(key=>!out[key]||out[key].length>160)
+    || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email)
+    || !/^(?:\+82[-\s]?)?0?1[016789](?:[-\s]?\d){7,8}$/.test(out.mobile)
+    || (out.phone&&!/^\+?[\d() -]{7,22}$/.test(out.phone)))throw new UserError('필수 연락처와 이메일·휴대폰 번호를 확인해 주세요.');
+  return out;
+}
+function questionAnswers(def,input,other,base){
+  try{return validateQuestions(def,input,other,base);}
+  catch(e){throw new UserError(e.message);}
+}
+function parseEvent(row){
+  if(!row?.[3])return null;
+  return {id:row[0],request:row[1],at:row[2],record:JSON.parse(row[3])};
+}
+function assemble(data){
+  const common=new Map(), sponsor=new Map(), contact=new Map(), seen=new Set();
+  for(const row of data.common){
+    const event=parseEvent(row);
+    if(!event||seen.has(event.request))continue;
+    const former=common.get(event.id);
+    if(!former||event.record.redo){
+      common.set(event.id,event);
+      seen.add(event.request);
+    }
+  }
+  for(const row of data.sponsor){
+    const event=parseEvent(row);
+    if(!event||!common.has(event.id))continue;
+    const key=event.id+'/'+event.record.sponsor;
+    if(sponsor.has(key))continue;
+    sponsor.set(key,event);
+    seen.add(event.request);
+  }
+  const doneContacts=new Set();
+  for(const row of data.contacts){
+    const event=parseEvent(row);
+    if(!event||!seen.has(event.request)||doneContacts.has(event.request))continue;
+    const older=contact.get(event.id)||{};
+    contact.set(event.id,{...older,...event.record});
+    doneContacts.add(event.request);
+  }
+  const byId=new Map();
+  for(const event of sponsor.values()){
+    if(!byId.has(event.id))byId.set(event.id,new Map());
+    byId.get(event.id).set(event.record.sponsor,event);
+  }
+  return {common,contact,sponsor:byId};
+}
+function readDefinitions(rows,fallback){
+  const configs=new Map();
+  if(fallback)configs.set(fallback.revision,fallback);
+  for(const row of rows){
+    const length=Number(row[2]);
+    if(!length||!row[0])continue;
+    const parsed=JSON.parse(row.slice(3,3+length).map(chunk=>chunk.slice(1)).join(''));
+    if(parsed.flowVersion!==3)continue;
+    parsed.sponsors=parsed.sponsors.map(s=>({...s,questions:s.questions.map(q=>({...q,title:publicSponsorCopy(q.title)}))}));
+    configs.set(row[0],{...parsed,revision:row[0]});
+  }
+  return {latest:[...configs.values()].at(-1),configs};
+}
+export function schemaKey(config){
+  return JSON.stringify([config.common,config.profile].map(qs=>qs.map(q=>[q.id,q.type,q.options.map(o=>o.id).sort()])));
+}
+export function createSurvey(store,fallback){
+  let bundle,expireAt=0,pending;
+  async function load(force=false){
+    if(!force&&bundle&&Date.now()<expireAt)return bundle;
+    if(pending)return pending;
+    pending=store.ranges([configRange,valuesRange('common'),valuesRange('contacts'),valuesRange('sponsor')])
+      .then(([versions,common,contacts,sponsor])=>{
+        const definitions=readDefinitions(versions,fallback);
+        if(!definitions.latest)throw new Error('공개 설문 정의를 찾을 수 없습니다.');
+        bundle={...definitions,data:{common,contacts,sponsor},...assemble({common,contacts,sponsor})};
+        expireAt=Date.now()+privateCacheMs;
+        return bundle;
+      });
+    try{return await pending;}finally{pending=null;}
+  }
+  function attach(configSet,events){
+    for(const [kind,row] of events)configSet.data[kind].push(row);
+    Object.assign(configSet,assemble(configSet.data));
+  }
+  const choose=(configSet,id)=>configSet.configs.get(id)||configSet.latest;
+  function peerRows(configSet,cfg){
+    const schema=schemaKey(cfg);
+    return [...configSet.common.values()].filter(({record})=>record.schema===schema)
+      .map(({id,record})=>({id,answers:record.answers,scores:record.scores,profile:record.profile}));
+  }
+  function snapshot(configSet,id){
+    const response=configSet.common.get(id)?.record, contact=configSet.contact.get(id);
+    if(!response||contact?.consent_collect!=='yes')return null;
+    const config=choose(configSet,response.revision);
+    const shares=Object.fromEntries([...(configSet.sponsor.get(id)||new Map())]
+      .map(([sponsor,event])=>[sponsor,event.record.consent_share]));
+    const {answers,profile,scores,revision}=response;
+    return {config,mine:{answers,profile,scores,revision},completed:Object.keys(shares),
+      consent:{delivery:contact.consent_delivery||'',shares},currentSettings:configSet.latest.settings,status:dates(configSet.latest),
+      stats:summarize(config,peerRows(configSet,config),{id,answers,profile,scores})};
+  }
+  async function owner(id){
+    let configSet=await load();
+    if(!configSet.common.has(id))configSet=await load(true);
+    const result=snapshot(configSet,id);
+    if(!result)throw new UserError('먼저 공통 설문을 제출해 주세요.',404);
+    return {configSet,result};
+  }
+  function event(id,request,value){
+    return [id,request,new Date().toISOString(),JSON.stringify(value)];
+  }
+  return {
+    async loadSurvey([raw,draft]) {
+      const id=hash(raw),data=await load(),cfg=choose(data,draft);
+      return {config:cfg,status:dates(data.latest),overview:summarize(cfg,peerRows(data,cfg),null),restored:snapshot(data,id)};
+    },
+    async getResults([raw]) {
+      return {result:(await owner(hash(raw))).result};
+    },
+    async getSponsorContact([raw]) {
+      const id=hash(raw);
+      const {configSet}=await owner(id);ensureOpen(configSet.latest);
+      const contact=configSet.contact.get(id);
+      return {contact:Object.fromEntries(CONTACT_FIELDS.map(k=>[k,contact[k]||''])),delivery:contact.consent_delivery||''};
+    },
+    async submitSurvey([data]) {
+      const id=hash(data?.id),configSet=await load();ensureOpen(configSet.latest);
+      const revision=configSet.configs.get(data.revision);
+      if(!revision)throw new UserError('설문 문항이 바뀌었습니다. 새로고침해 주세요.',409);
+      if(configSet.common.has(id)&&!data.redo)return {result:snapshot(configSet,id)};
+      const request='common/'+id+'/'+(uuid.test(data.requestId||'')?data.requestId:id);
+      if(data.redo&&configSet.common.get(id)?.request===request)return {result:snapshot(configSet,id)};
+      const answer=questionAnswers(revision.common,data.answers,data.other);
+      const profile=questionAnswers(revision.profile,data.profile,{}).answers;
+      const contact=cleanContact(data.contact);
+      if(data.consent?.consent_collect!=='yes'||!affirmative(data.consent.consent_marketing))throw new UserError('필수 개인정보 동의 항목을 확인해 주세요.');
+      const scores=indexes(revision,answer.answers);
+      const type=classify(scores,profileCut(peerRows(configSet,revision)))?.key||'';
+      const items=[
+        ['common',event(id,request,{...answer,revision:revision.revision,profile,scores,type,schema:schemaKey(revision),redo:data.redo===true})],
+        ['contacts',event(id,request,{...contact,consent_collect:'yes',consent_marketing:data.consent.consent_marketing})]
+      ];
+      await store.append(items);
+      attach(configSet,items);
+      return {result:snapshot(configSet,id)};
+    },
+    async submitSponsor([data]) {
+      const id=hash(data?.id),{configSet,result}=await owner(id);ensureOpen(configSet.latest);
+      if(result.mine.revision!==data.revision)throw new UserError('공통 결과를 다시 열어 주세요.',409);
+      const sponsor=result.config.sponsors.find(item=>item.id===data.sponsor);
+      if(!sponsor)throw new UserError('스폰서 설문을 확인해 주세요.');
+      if(result.completed.includes(sponsor.id))return {result};
+      const consent=data.consent;
+      if(!affirmative(consent?.consent_share)||!affirmative(consent?.consent_delivery))throw new UserError('두 항목의 동의 여부를 선택해 주세요.');
+      const answer=questionAnswers(sponsor.questions,data.answers,data.other,result.mine.answers);
+      const contacts=data.contact?cleanContact(data.contact):{};
+      const request='sponsor/'+id+'/'+sponsor.id;
+      const items=[
+        ['sponsor',event(id,request,{...answer,sponsor:sponsor.id,revision:result.mine.revision,consent_share:consent.consent_share})],
+        ['contacts',event(id,request,{...contacts,consent_delivery:consent.consent_delivery})]
+      ];
+      await store.append(items);
+      attach(configSet,items);
+      return {result:snapshot(configSet,id)};
+    },
+    async exportData() {return load(true);}
+  };
+}
+export function prizeEntries(data){
+  const entries=new Map();
+  for(const [id,contact] of data.contact){
+    const response=data.common.get(id)?.record;
+    if(!response||contact.consent_collect!=='yes'||contact.consent_delivery!=='yes')continue;
+    if(data.latest.settings.excludeVendors==='yes'&&!canCompare(response))continue;
+    const events=[...(data.sponsor.get(id)?.values()||[])];
+    const weight=events.filter(x=>x.record.consent_share==='yes').length;
+    const mobile=normalizedMobile(contact.mobile);
+    if(weight&&mobile&&weight>(entries.get(mobile)?.[5]||0))entries.set(mobile,[id,contact.name,contact.email,contact.mobile,contact.company,weight]);
+  }
+  return [...entries.values()];
+}
