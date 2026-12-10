@@ -17,8 +17,10 @@ function hash(id){
 export function dates(cfg){
   if(process.env.SURVEY_PREVIEW==='yes'&&(process.env.VERCEL_ENV==='preview'||process.env.NODE_ENV!=='production'))return 'open';
   const date=dateFmt.format(new Date());
-  if(cfg.settings.closes&&date>cfg.settings.closes)return 'closed';
-  return cfg.settings.opens&&date<cfg.settings.opens?'pending':'open';
+  const {opens,closes,earlyAccessFrom}=cfg.settings;
+  if(closes&&date>closes)return 'closed';
+  const starts=earlyAccessFrom&&(!opens||earlyAccessFrom<opens)?earlyAccessFrom:opens;
+  return starts&&date<starts?'pending':'open';
 }
 function ensureOpen(latest){
   const status=dates(latest);

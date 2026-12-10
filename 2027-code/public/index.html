@@ -324,14 +324,15 @@ function screenRoute(view){
     return '/sponsor/'+state.sponsor.id+(view==='sponsorDone'?'/done':'');
   return '';
 }
-function go(view,cursor=0,historyMode='push'){
+function go(view,cursor=0,historyMode='push',{focusHeading=true}={}){
   state.view=view;state.cursor=cursor;state.error='';render();persist();
   if(!['loading','unavailable'].includes(view)){
     const path=screenRoute(view);
     if(path!==currentRoute&&historyMode!=='skip')window.history[historyMode+'State']({view},'',path||'/');
     currentRoute=path;
   }
-  window.scrollTo(0,0);app.querySelector('h1[tabindex="-1"],h2[tabindex="-1"]')?.focus({preventScroll:true});
+  window.scrollTo(0,0);
+  if(focusHeading)app.querySelector('h1[tabindex="-1"],h2[tabindex="-1"]')?.focus({preventScroll:true});
 }
 function persist(){
   if(['sponsor','sponsorConsent'].includes(state.view)){
@@ -756,7 +757,7 @@ async function initialize(){
   if(location.pathname==='/'){
     state.config=window.startingSurvey;state.status='pending';
     state.overview={count:null,groups:{all:{count:0,points:[]}},cut:{ax:50,sec:50}};
-    state.booting=true;go('home',0,'skip');
+    state.booting=true;go('home',0,'skip',{focusHeading:false});
   }else go('loading');
   try{
     const draft=draftRead();
@@ -777,7 +778,7 @@ async function initialize(){
     }
     if(!restoreRoute(hash)){
       currentRoute=hash;
-      go('home',0,'replace');
+      go('home',0,'replace',{focusHeading:false});
     }
     window.addEventListener('popstate',()=>{
       if(state.busy)return;
