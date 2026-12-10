@@ -29,8 +29,8 @@
 .error:empty{display:none}.form-divider{margin-top:28px;padding-top:22px}.step-card fieldset{margin-block:18px}.button-row{display:flex;gap:8px}
 @media(max-width:720px){.metric-grid,.contact-summary dl{grid-template-columns:1fr}.top-label{font-size:.9375rem}.top-inner{min-height:68px;height:auto;padding-block:10px}.step-card{padding:18px}.step-head{align-items:flex-start}.step-head span:last-child{white-space:nowrap}.hero h1{font-size:clamp(2.1rem,8vw,3rem)}.meter{grid-template-columns:minmax(0,1.15fr) minmax(44px,.75fr) auto}.result-next{padding:17px}.result-next .btn{width:100%}.step-actions .btn{white-space:normal}.policy-lines{padding-inline-start:18px}}
 @media(max-width:390px){.grid-row .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.alloc-row{grid-template-columns:minmax(116px,1.2fr) minmax(44px,1fr) 40px}.sponsor-content{padding:13px}.top-label{font-size:.9375rem}}
-.survey-period{display:flex;align-items:flex-start;gap:.65rem;margin:0 0 1.15rem;color:var(--deep);font-size:clamp(1.125rem,2.1vw,1.375rem);line-height:1.5}
-.survey-period span{flex:none;line-height:1.5}.survey-period strong{font-weight:810}
+.survey-period{display:flex;align-items:flex-start;gap:.65rem;margin:0 0 1.15rem;color:var(--deep);font-size:clamp(1.125rem,2.1vw,1.375rem);font-weight:400;line-height:1.5}
+.survey-period [aria-hidden=true]{flex:none}
 .analysis-dialog{position:fixed;inset:0;width:min(420px,calc(100% - 32px));margin:auto;border:1px solid #bad7e9;border-radius:22px;padding:2rem 1.35rem;text-align:center;color:var(--navy);background:#fff;box-shadow:0 24px 90px #0d2e4c40}
 .analysis-dialog::backdrop{background:#0e254b85}.analysis-dialog p{margin:.6rem auto 0;color:var(--mid);font-size:1.0625rem}
 .analysis-spinner{display:block;margin:0 auto 1.1rem;width:42px;height:42px;border:4px solid #d9edf9;border-top-color:var(--brand);border-radius:50%;animation:analysis-spin .8s linear infinite}
@@ -478,7 +478,7 @@ function home(){
   const draft=draftRead(),resume=draft&&draft.revision===state.config.revision;
   return '<section class="hero"><div class="container hero-in"><div><h1 tabindex="-1">2027년 IT 예산,<br><span>다른 회사는 어디에 쓸까요?</span></h1>'
     +'<p class="intro-copy">2026년에 쓴 IT 예산과 2027년 계획을 알려주세요. 응답을 마치면 같은 규모, 같은 업종 회사와 비교한 결과를 바로 보여드립니다. 업무에 AI를 얼마나 활용하는지, 보안 대비는 어느 정도인지도 함께 확인할 수 있습니다.</p>'
-    +'<p class="survey-period"><span aria-hidden="true">📅</span><strong>'+esc(surveyDates(state.config.settings))+'</strong></p><div class="actions">'+(state.status==='open'?b('start',resume?'이어서 응답하기':'설문 시작하기'):'<p class="status-message">'+(state.booting?'설문을 준비하고 있습니다.':statusMessage(state.status))+'</p>')
+    +'<p class="survey-period"><span aria-hidden="true">📅</span><span>'+esc(surveyDates(state.config.settings))+'</span></p><div class="actions">'+(state.status==='open'?b('start',resume?'이어서 응답하기':'설문 시작하기'):'<p class="status-message">'+(state.booting?'설문을 준비하고 있습니다.':statusMessage(state.status))+'</p>')
     +(state.result?b('results','내 결과 다시 보기',true):'')+'</div><ul class="facts"><li>약 7분 소요</li><li>응답 직후 결과 확인</li><li>개별 응답은 공개하지 않음</li></ul></div>'
     +'<section class="map-panel"><div class="map-head"><h3>기업 IT 응답 지도</h3></div>'+(state.booting?'':'<p class="count-copy">지금까지 IT 담당자 <strong>'+num(state.overview.count)+'</strong>명이 응답했습니다</p>')
     +map(state.overview,null,'all',true)+'</section></div></section><div class="container sections">'
