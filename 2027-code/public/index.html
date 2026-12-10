@@ -27,6 +27,12 @@
 .policy-lines{padding-inline-start:22px;margin:9px 0 0;color:var(--mid);font-size:1rem;line-height:1.7}.policy-lines li+li{margin-top:5px}.policy-summary{color:var(--deep);font-weight:680}.contact-summary dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;margin:0 0 8px}.contact-summary dt{font-weight:750}.contact-summary dd{margin:0;color:var(--mid);overflow-wrap:anywhere}
 .option,.field input{font-size:1.0625rem}.grid-row .chip,.chip,.alloc-row,.meter{font-size:1rem}.alloc-row input[type=range]{min-height:44px}
 .error:empty{display:none}.form-divider{margin-top:28px;padding-top:22px}.step-card fieldset{margin-block:18px}.button-row{display:flex;gap:8px}
+.intake-error{display:block;margin:.4rem 0 0;color:#9b2924;font-size:1rem;font-weight:600}
+.intake-error:empty{display:none}
+[data-intake-field].has-error{border-radius:10px}
+.field.has-error input,fieldset.has-error,.consent-item.has-error,[data-question-review].has-error{border-color:#bb3d37;box-shadow:0 0 0 2px #bb3d3726;background:#fff6f5}
+fieldset.has-error,.consent-item.has-error,[data-question-review].has-error{outline:1px solid #bb3d37;outline-offset:3px}
+[data-question-review].has-error{border-radius:10px}
 @media(max-width:720px){.metric-grid,.contact-summary dl{grid-template-columns:1fr}.top-label{font-size:.9375rem}.top-inner{min-height:68px;height:auto;padding-block:10px}.step-card{padding:18px}.step-head{align-items:flex-start}.step-head span:last-child{white-space:nowrap}.hero h1{font-size:clamp(2.1rem,8vw,3rem)}.meter{grid-template-columns:minmax(0,1.15fr) minmax(44px,.75fr) auto}.result-next{padding:17px}.result-next .btn{width:100%}.step-actions .btn{white-space:normal}.policy-lines{padding-inline-start:18px}}
 @media(max-width:390px){.grid-row .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.alloc-row{grid-template-columns:minmax(116px,1.2fr) minmax(44px,1fr) 40px}.sponsor-content{padding:13px}.top-label{font-size:.9375rem}}
 .survey-period{display:flex;align-items:flex-start;gap:.65rem;margin:0 0 1.15rem;color:var(--deep);font-size:clamp(1.125rem,2.1vw,1.375rem);font-weight:400;line-height:1.5}
@@ -328,6 +334,7 @@ async function rpc(name,...args){
   return data;
 }
 let currentRoute='';
+let reviewingCommon=false;
 function screenRoute(view){
   if(['common','profile'].includes(view))return '/survey';
   if(['result','sponsors'].includes(view))return '/'+view;
@@ -337,6 +344,7 @@ function screenRoute(view){
   return '';
 }
 function go(view,cursor=0,historyMode='push',{focusHeading=true}={}){
+  if(view!=='common')reviewingCommon=false;
   state.view=view;state.cursor=cursor;state.error='';render();persist();
   if(!['loading','unavailable'].includes(view)){
     const path=screenRoute(view);
@@ -398,6 +406,9 @@ function questionBody(q,answer,other){
 function allocationNotice(total){return total===100?'합계 100%':total<100?'합계가 100%가 되도록 나눠 주세요. 남은 비율 '+(100-total)+'%':'합계 '+total+'%입니다. '+(total-100)+'%를 줄여 주세요.';}
 function questionReady(q){
   const sponsor=state.view==='sponsor',values=sponsor?state.sponsorAnswers:state.answers,other=sponsor?state.sponsorOther:state.other;
+  return validAnswer(q,values,other);
+}
+function validAnswer(q,values,other){
   try{validateQuestions([{...q,condition:null}],values,other);return true;}catch{return false;}
 }
 function progress(label,i,n,position=n+'문항 중 '+i+'번째'){
@@ -413,39 +424,72 @@ function viewQuestion(sponsor){
   const notes=sponsor?state.sponsorOther:state.other;
   const label=sponsor?state.sponsor.name:q.section;
   const total=sponsor?sponsorPath({includeUnanswered:true}).length:path.length;
+  const review=reviewingCommon&&!questionReady(q);
+  const body=questionBody(q,values[q.id],notes[q.id]);
   return '<div class="narrow">'+progress(label,state.cursor+1,total)+(sponsor?prizeStrip():'')+'<section class="step-card"><p class="q-meta">'+esc(label)
     +'</p><h2 tabindex="-1">'+esc(q.title)+'</h2>'+(q.description?'<p class="intro-small">'+esc(q.description)+'</p>':'')
-    +questionBody(q,values[q.id],notes[q.id])+err()+'<div class="step-actions">'+b('previous','이전',true,state.busy)
+    +(review?'<div data-question-review class="has-error" aria-describedby="question-review-error"><p class="intake-error" id="question-review-error" role="alert">이 문항에 답변해 주세요.</p>'+body+'</div>':body)
+    +err()+'<div class="step-actions">'+b('previous','이전',true,state.busy)
     +b('next',state.busy?'저장 중…':'다음',false,state.busy||!questionReady(q))+'</div></section></div>';
 }
 const fields=[['company','회사명','text','organization'],['name','성명','text','name'],['dept','부서','text','off'],
   ['title','직급','text','organization-title'],['email','이메일','email','email'],['mobile','휴대폰 번호','tel','tel-national'],['phone','일반 전화번호 (선택)','tel','off']];
+const contactFormats={
+  email:[/^[^\s@]+@[^\s@]+\.[^\s@]+$/,'이메일 주소를 확인해 주세요. 예시 name@company.co.kr'],
+  mobile:[/^(?:\+82[-\s]?)?0?1[016789](?:[-\s]?\d){7,8}$/,'휴대폰 번호를 확인해 주세요. 예시 010-1234-5678'],
+  phone:[/^\+?[\d() -]{7,22}$/,'일반 전화번호를 확인해 주세요. 예시 02-123-4567']
+};
+function contactIssue(id,label,value){
+  const text=(value||'').trim();
+  if(!text)return id==='phone'?'':label+' 항목을 입력해 주세요.';
+  if(text.length>160)return label+' 항목을 160자 이내로 입력해 주세요.';
+  const format=contactFormats[id];
+  return format&&!format[0].test(text)?format[1]:'';
+}
 function contactReady(values){
-  return fields.slice(0,6).every(([id])=>Boolean(values[id]?.trim()))
-    && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email||'')
-    && /^(?:\+82[-\s]?)?0?1[016789](?:[-\s]?\d){7,8}$/.test(values.mobile||'')
-    && (!values.phone||/^\+?[\d() -]{7,22}$/.test(values.phone));
+  return fields.every(([id,label])=>!contactIssue(id,label,values[id]));
 }
-function profileReady(){
-  return state.config.profile.every(q=>Boolean(state.profile[q.id]))&&contactReady(state.contact)&&state.commonConsent.collect;
+function intakeIssues(){
+  const issues=new Map();
+  for(const q of state.config.profile){
+    if(!q.options.some(o=>o.id===state.profile[q.id]))issues.set('profile-'+q.id,'해당 항목을 선택해 주세요.');
+  }
+  for(const [id,label] of fields){
+    const message=contactIssue(id,label,state.contact[id]);
+    if(message)issues.set('contact-'+id,message);
+  }
+  if(!state.commonConsent.collect)issues.set('collect','결과를 확인하려면 개인정보 수집 및 이용에 동의해 주세요.');
+  return issues;
 }
-function contactFields(values,attr){
-  return '<div class="contact-grid">'+join(fields.map(([id,label,type,autocomplete])=>'<label class="field">'+esc(label)+'<input type="'+type
-    +'" '+attr+'="'+id+'" autocomplete="'+autocomplete+'" maxlength="160" '+(id==='phone'?'':'required')+' value="'+esc(values[id])+'"></label>'))+'</div>';
+const intakeField=key=>' data-intake-field="'+esc(key)+'"';
+const intakeDescription=key=>' aria-describedby="intake-error-'+esc(key)+'"';
+const intakeMessage=key=>'<p class="intake-error" id="intake-error-'+esc(key)+'" data-field-error></p>';
+function contactFields(values,attr,intake=false){
+  return '<div class="contact-grid">'+join(fields.map(([id,label,type,autocomplete])=>{
+    const key='contact-'+id, domId=attr+'-'+id;
+    return '<div class="field"'+(intake?intakeField(key):'')+'><label for="'+domId+'">'+esc(label)+'</label><input id="'+domId+'" name="'+id+'" type="'+type
+      +'" '+attr+'="'+id+'" autocomplete="'+autocomplete+'" maxlength="160" '+(id==='phone'?'':'required')+' value="'+esc(values[id])+'"'
+      +(intake?intakeDescription(key):'')+'>'+(intake?intakeMessage(key):'')+'</div>';
+  }))+'</div>';
 }
 const policyList=items=>'<ul class="policy-lines">'+join(items.map(line=>'<li>'+esc(line)+'</li>'))+'</ul>';
 function consentCheck(name,label,items){
-  return '<div class="consent-item"><label class="check-line"><input type="checkbox" data-common-consent="'+name+'" '+(state.commonConsent[name]?'checked':'')+
-    (name==='collect'?' required':'')+'><span>'+label+'</span></label><details><summary>자세히 보기</summary>'+policyList(items)+'</details></div>';
+  const required=name==='collect';
+  return '<div class="consent-item"'+(required?intakeField(name):'')+'><label class="check-line"><input type="checkbox" name="'+name
+    +'" data-common-consent="'+name+'" '+(state.commonConsent[name]?'checked':'')+(required?' required'+intakeDescription(name):'')
+    +'><span>'+label+'</span></label>'+(required?intakeMessage(name):'')+'<details><summary>자세히 보기</summary>'+policyList(items)+'</details></div>';
 }
 function profileView(){
   const total=state.config.common.length;
   return '<div class="narrow">'+progress('마지막 단계: 응답자 정보',total,total,'')+'<section class="step-card"><h2 tabindex="-1">결과를 보기 전에 회사 정보와 연락처를 입력해 주세요</h2>'
     +'<p class="intro-small">같은 규모, 같은 업종 회사와 비교하는 데 사용합니다. 개별 응답은 공개하지 않고 비교 결과에는 통계로만 반영합니다.</p>'
-    +join(state.config.profile.map(q=>'<fieldset><legend>'+esc(q.title)+'</legend><div class="chips">'+join(q.options.map(o=>
-      '<button type="button" class="chip" data-profile="'+esc(q.id)+'" data-value="'+esc(o.id)+'" aria-pressed="'+(state.profile[q.id]===o.id)+'">'+esc(o.label)+'</button>'))+'</div></fieldset>'))
+    +'<form data-intake-form novalidate>'+join(state.config.profile.map(q=>{
+      const key='profile-'+q.id;
+      return '<fieldset'+intakeField(key)+intakeDescription(key)+'><legend>'+esc(q.title)+'</legend><div class="chips">'+join(q.options.map(o=>
+        '<button type="button" class="chip" data-profile="'+esc(q.id)+'" data-value="'+esc(o.id)+'" aria-pressed="'+(state.profile[q.id]===o.id)+'">'+esc(o.label)+'</button>'))+'</div>'+intakeMessage(key)+'</fieldset>';
+    }))
     +'<section class="form-divider"><h3>연락처</h3><p class="intro-small">설문 결과 보고서를 보내드리는 데 필요한 정보입니다. 스폰서에게는 스폰서 설문에서 따로 동의하신 경우에만 제공됩니다.</p>'
-    +contactFields(state.contact,'data-contact')+'</section><section class="form-divider"><h3>개인정보 동의</h3>'
+    +contactFields(state.contact,'data-contact',true)+'</section><section class="form-divider"><h3>개인정보 동의</h3>'
     +consentCheck('collect','[필수] 개인정보 수집 및 이용에 동의합니다',[
       '수집 및 이용 주체: (주)쉐어드커뮤니케이션(쉐어드IT)',
       '수집 및 이용 목적: 설문 응답 관리, 설문 결과 보고서 발송, 스폰서 설문 참여자 경품 추첨과 당첨자 안내',
@@ -457,8 +501,8 @@ function profileView(){
       '이용 항목: 회사명, 성명, 이메일, 휴대폰 번호',
       '보유 및 이용 기간: 동의를 철회할 때까지',
       '동의하지 않아도 설문 참여와 결과 확인, 경품 추첨에는 영향이 없습니다.'
-    ])+'</section>'+err()+'<div class="step-actions">'+b('previous','이전',true,state.busy)+b('intake',state.busy?'저장 중…':'결과 확인하기',false,!profileReady()||state.busy)
-    +'</div></section></div>';
+    ])+'</section><p class="error" data-intake-summary role="alert"></p>'+err()+'<div class="step-actions">'+b('previous','이전',true,state.busy)
+    +'<button type="submit" class="btn"'+(state.busy?' disabled':'')+'>'+(state.busy?'저장 중…':'결과 확인하기')+'</button></div></form></section></div>';
 }
 function map(stats,score=null,group='all',preview=false){
   const cut=stats.cut||{ax:50,sec:50};
@@ -686,8 +730,17 @@ function render(){
 }
 function soloUpdate(){
   const q=currentQuestion();
-  if(q&&['common','sponsor'].includes(state.view))app.querySelector('[data-act=next]').disabled=!questionReady(q)||state.busy;
-  if(state.view==='profile')app.querySelector('[data-act=intake]').disabled=!profileReady()||state.busy;
+  if(q&&['common','sponsor'].includes(state.view)){
+    const ready=questionReady(q);
+    app.querySelector('[data-act=next]').disabled=!ready||state.busy;
+    const review=app.querySelector('[data-question-review]');
+    if(review){
+      review.classList.toggle('has-error',!ready);
+      review.querySelector('.intake-error').textContent=ready?'':'이 문항에 답변해 주세요.';
+    }
+  }
+  const intake=app.querySelector('[data-intake-form][data-show-errors]');
+  if(intake)updateIntakeErrors(intake,intakeIssues());
   if(state.view==='sponsorConsent')app.querySelector('[data-act=send-sponsor]').disabled=!sponsorConsentReady()||state.busy;
 }
 function next(){
@@ -697,6 +750,8 @@ function next(){
   if(state.view==='sponsor'){
     if(state.cursor>=sponsorPath().length-1)enterSponsorConsent();
     else go('sponsor',state.cursor+1);
+  }else if(reviewingCommon){
+    if(!reviewIncompleteCommon())go('profile');
   }else if(state.cursor>=state.config.common.length-1)go('profile');
   else go('common',state.cursor+1);
 }
@@ -732,8 +787,53 @@ async function sendSponsor(){
     writeStore(sponsorDraftKey,'null');state.busy=false;go('sponsorDone');
   }catch(e){state.error=e.message;state.busy=false;render();}
 }
-async function sendCommon(){
-  if(!profileReady())return;
+function focusInvalid(area,control){
+  (control||area).scrollIntoView({block:'center'});
+  control?.focus({preventScroll:true});
+}
+function updateIntakeErrors(form,issues){
+  let first;
+  for(const area of form.querySelectorAll('[data-intake-field]')){
+    const message=issues.get(area.dataset.intakeField)||'';
+    const control=area.querySelector('input, button');
+    const invalid=area.matches('fieldset')?area:control;
+    area.classList.toggle('has-error',Boolean(message));
+    if(message){
+      invalid.setAttribute('aria-invalid','true');
+      first??={area,control};
+    }else invalid.removeAttribute('aria-invalid');
+    area.querySelector('[data-field-error]').textContent=message;
+  }
+  const summary=form.querySelector('[data-intake-summary]');
+  const message=issues.size?'표시된 '+issues.size+'개 항목을 확인해 주세요.':'';
+  if(summary.textContent!==message)summary.textContent=message;
+  return first;
+}
+function reviewIncompleteCommon(){
+  const cursor=state.config.common.findIndex(q=>visibleQuestion(q,state.answers)&&!validAnswer(q,state.answers,state.other));
+  if(cursor<0)return false;
+  reviewingCommon=true;
+  go('common',cursor,'push',{focusHeading:false});
+  const area=app.querySelector('[data-question-review]');
+  const incompleteRow=[...area.querySelectorAll('.grid-row')].find(row=>!row.querySelector('[aria-pressed="true"]'));
+  const control=incompleteRow?.querySelector('button')||area.querySelector('[data-write="other"]')||area.querySelector('input, button');
+  focusInvalid(area,control);
+  return true;
+}
+async function sendCommon(form){
+  const data=new FormData(form);
+  state.contact=Object.fromEntries(fields.map(([id])=>[id,String(data.get(id)||'').trim()]));
+  state.commonConsent={collect:data.has('collect'),marketing:data.has('marketing')};
+  state.error='';
+  form.querySelector('#error-line').textContent='';
+  const issues=intakeIssues();
+  if(issues.size){
+    form.dataset.showErrors='';
+    const first=updateIntakeErrors(form,issues);
+    if(first)focusInvalid(first.area,first.control);
+    return;
+  }
+  if(reviewIncompleteCommon())return;
   state.busy=true;render();
   analysisDialog.showModal();
   try{
@@ -741,7 +841,7 @@ async function sendCommon(){
       contact:state.contact,requestId:submissionId,redo:state.redo,consent:{consent_collect:'yes',consent_marketing:state.commonConsent.marketing?'yes':'no'}});
     state.result=out.result;state.contact={};state.redo=false;writeStore(draftKey,'null');
     state.busy=false;analysisDialog.close();go('result');
-  }catch(e){state.error=e.message;state.busy=false;analysisDialog.close();render();app.querySelector('[data-act=intake]')?.focus();}
+  }catch(e){state.error=e.message;state.busy=false;analysisDialog.close();render();app.querySelector('[data-intake-form] [type=submit]')?.focus();}
 }
 async function start(){
   if(state.status!=='open')return;
@@ -869,7 +969,7 @@ const actions={
     if(!state.sponsor)return;
     state.sponsorAnswers={};state.sponsorOther={};go('sponsorIntro');
   },
-  intake:sendCommon,'send-sponsor':sendSponsor,
+  'send-sponsor':sendSponsor,
   'back-sponsor-question':()=>go('sponsor',Math.max(0,sponsorPath().length-1)),
   'open-recovery':()=>{recoveryToken=null;state.recoveryNote='';go('recovery');},
   'verify-recovery':verifyRecovery,
@@ -878,9 +978,15 @@ const actions={
 
 };
 app.addEventListener('submit',event=>{
-  if(!event.target.matches('[data-recovery-form]'))return;
+  const form=event.target;
+  if(form.matches('[data-intake-form]')){
+    event.preventDefault();
+    if(!state.busy)sendCommon(form);
+    return;
+  }
+  if(!form.matches('[data-recovery-form]'))return;
   event.preventDefault();
-  if(!state.busy&&state.recoveryAvailable)requestRecovery(new FormData(event.target).get('email').trim());
+  if(!state.busy&&state.recoveryAvailable)requestRecovery(new FormData(form).get('email').trim());
 });
 let choiceLimitTimer;
 app.addEventListener('click',event=>{
