@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createSurvey,prizeEntries } from './survey.mjs';
 import { makeAppend } from './google.mjs';
-import { drawWeighted } from './engine.mjs';
+import { drawWeighted,sponsorBranch,summarize } from './engine.mjs';
 
 const page=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const cfg=JSON.parse(page.split('window.startingSurvey=')[1].split(';\n')[0]);
@@ -52,6 +52,7 @@ test('525 responses and 80 sponsored responses, each submission uses one atomic 
   assert.equal(r.contact.size,525);
   assert.equal(r.sponsor.size,40);
   assert.equal(store.writes,605);
+  assert.equal(prizeEntries(r).length,40);
   assert.ok(prizeEntries(r).every(row=>row[5]===2));
   const anonymous=await api.loadSurvey([randomUUID(),'']);
   assert.equal(anonymous.restored,null);
@@ -69,8 +70,26 @@ test('retry history, deduplication, consent and weighted no-replacement draw',as
   assert.equal([...stored.sponsor.values()][0].size,1);
   assert.equal(prizeEntries(stored).length,0);
   const pool=[['one','','','','',1],['four','','','','',4]];
+  assert.equal(drawWeighted(pool,1,()=>.19)[0][0],'one');
   assert.equal(drawWeighted(pool,1,()=>.21)[0][0],'four');
   assert.deepEqual(drawWeighted(pool,2,()=>.21).map(x=>x[0]),['four','one']);
   assert.ok(!page.includes('<strong>내 상태</strong>'));
   assert.ok(page.includes('당첨 확률이 높아집니다'));
+});
+
+test('sponsor progress counts unanswered branches without showing skipped questions',()=>{
+  const {questions}=cfg.sponsors.find(s=>s.id==='digitalrealty');
+  const projected={includeUnanswered:true};
+  assert.equal(sponsorBranch(questions,{}, {},projected).length,9);
+  assert.equal(sponsorBranch(questions,{}, {dr_ai_stage:'poc',dr_ai_workload:'cloud_only',dr_expand_when:'none'},projected).length,6);
+  const skipped=sponsorBranch(questions,{}, {dr_ai_stage:'none',dr_expand_when:'none'},projected);
+  assert.equal(skipped.length,4);
+  assert.ok(!skipped.some(q=>q.id==='dr_rack_density'));
+  assert.ok(sponsorBranch(questions,{}, {}).length<questions.length);
+});
+
+test('survey keyword suggestions and previous answers share long word cloud labels',()=>{
+  const canonical='메모리 가격 급등으로 서버, PC 구매비 상승';
+  const rows=Array.from({length:20},(_,i)=>({profile:{industry:'fin'},answers:{issue_2026:i%2?canonical:'메모리 가격'}}));
+  assert.deepEqual(summarize(cfg,rows,null).wordCloud.issue_2026.map(x=>[x.label,x.count]),[[canonical,20]]);
 });

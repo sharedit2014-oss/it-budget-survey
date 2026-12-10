@@ -15,7 +15,9 @@ function hash(id){
   return createHash('sha256').update(id.toLowerCase()).digest('hex');
 }
 export function dates(cfg){
-  if(process.env.SURVEY_PREVIEW==='yes'&&(process.env.VERCEL_ENV==='preview'||process.env.NODE_ENV!=='production'))return 'open';
+  const environment=process.env.VERCEL_ENV;
+  const preview=environment?environment==='preview':process.env.NODE_ENV!=='production';
+  if(process.env.SURVEY_PREVIEW==='yes'&&preview)return 'open';
   const date=dateFmt.format(new Date());
   const {opens,closes,earlyAccessFrom}=cfg.settings;
   if(closes&&date>closes)return 'closed';

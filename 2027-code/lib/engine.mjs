@@ -2,7 +2,7 @@ const questionTypes = ['single', 'multi', 'allocation', 'grid', 'likert', 'short
 const baselineFields = { ax_grid:'grid', sec_controls:'multi', sec_likert:'likert' };
 const levels = {
   leader:['앞서가는 회사','여러 업무에 AI를 활용하고 있고, 보안 체계도 잘 갖춰져 있습니다.'],
-  speed:['AI를 먼저 도입한 회사','AI 활용은 다른 회사보다 앞서 있지만, 보안 체계는 더 보완해야 합니다.'],
+  speed:['AI를 먼저 도입한 회사','업무에 AI를 활발히 활용하고 있지만, 보안 체계는 더 보완해야 합니다.'],
   guard:['보안을 먼저 챙긴 회사','보안 체계는 잘 갖춰져 있고, AI 도입은 검증하면서 신중하게 진행하고 있습니다.'],
   basic:['기본 체계를 갖추는 회사','AI 활용과 보안 체계 모두 기본부터 갖춰 나가는 단계입니다.']
 };
@@ -24,10 +24,14 @@ function visibleQuestion(q, values) {
   const [source,action,...choices] = q.condition;
   return own(values,source) && (action === 'in' ? choices.includes(values[source]) : !choices.includes(values[source]));
 }
-function sponsorBranch(questions,base,draft){
+function sponsorBranch(questions,base,draft,{includeUnanswered=false}={}){
   const known={...base};
+  const possible=new Set();
   return questions.filter(q=>{
-    if(!visibleQuestion(q,known))return false;
+    const source=q.condition?.[0];
+    const unresolved=includeUnanswered&&source&&!own(known,source)&&possible.has(source);
+    if(!visibleQuestion(q,known)&&!unresolved)return false;
+    possible.add(q.id);
     if(own(draft,q.id))known[q.id]=draft[q.id];
     return true;
   });
@@ -106,7 +110,7 @@ function keyword(input) {
 }
 function safeTopic(input) {
   return typeof input==='string' && !/@|https?:|\d[\d\s.()-]{6}/.test(input) &&
-    /^[\p{L}\p{N}\s·&+()./-]{2,30}$/u.test(input);
+    /^[\p{L}\p{N}\s·,&+()./-]{2,30}$/u.test(input);
 }
 function terms(rows, id, aliases) {
   const aliasLookup=new Map(Object.entries(aliases).flatMap(([key,values])=>[key,...values].map(x=>[keyword(x),key])));
@@ -197,4 +201,4 @@ function drawWeighted(entries, count, random=Math.random) {
   return winners;
 }
 
-export { validateQuestions, indexes, profileCut, classify, summarize, canCompare, normalizedMobile, drawWeighted, publicSponsorCopy };
+export { validateQuestions, indexes, profileCut, classify, summarize, canCompare, normalizedMobile, drawWeighted, publicSponsorCopy, sponsorBranch };
