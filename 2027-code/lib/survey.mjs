@@ -143,7 +143,10 @@ export function createSurvey(store,fallback){
   }
   return {
     async loadSurvey([raw,draft]) {
-      const id=hash(raw),data=await load(),cfg=choose(data,draft);
+      const id=hash(raw),data=await load(),draftConfig=choose(data,draft);
+      const previousTestConfig=draftConfig!==data.latest&&(draftConfig.settings.preview==='yes'||draftConfig.settings.earlyAccessFrom);
+      const testEnded=data.latest.settings.preview!=='yes'&&!data.latest.settings.earlyAccessFrom;
+      const cfg=previousTestConfig&&testEnded?data.latest:draftConfig;
       return {config:cfg,status:dates(data.latest),overview:summarize(cfg,peerRows(data,cfg),null),restored:snapshot(data,id)};
     },
     async getResults([raw]) {
