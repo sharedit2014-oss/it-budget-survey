@@ -153,6 +153,20 @@ export function createSurvey(store,fallback){
     async getResults([raw]) {
       return {result:(await owner(hash(raw))).result};
     },
+    async findRecoveryRecipient(email) {
+      const data=await load(true);
+      let recipient=null;
+      for(const [id,contact] of data.contact){
+        const response=data.common.get(id);
+        if(!response||contact.consent_collect!=='yes'||contact.email?.trim().toLowerCase()!==email)continue;
+        if(!recipient||response.at>recipient.at)recipient={id,email:contact.email.trim(),at:response.at};
+      }
+      return recipient;
+    },
+    async recoverResult(id) {
+      const {configSet,result}=await owner(id);
+      return {result,email:configSet.contact.get(id).email};
+    },
     async getSponsorContact([raw]) {
       const id=hash(raw);
       const {configSet}=await owner(id);ensureOpen(configSet.latest);
