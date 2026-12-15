@@ -1,10 +1,10 @@
 const questionTypes = ['single', 'multi', 'allocation', 'grid', 'likert', 'short_text'];
 const baselineFields = { ax_grid:'grid', sec_controls:'multi', sec_likert:'likert' };
 const levels = {
-  leader:['앞서가는 회사','여러 업무에 AI를 활용하고 있고, 보안 체계도 잘 갖춰져 있습니다.'],
-  speed:['AI를 먼저 도입한 회사','업무에 AI를 활발히 활용하고 있지만, 보안 체계는 더 보완해야 합니다.'],
+  leader:['AI, 보안 모두 훌륭한 회사','여러 업무에 AI를 활용하고 있고, 보안 체계도 잘 갖춰져 있습니다.'],
+  speed:['AI에 먼저 투자한 회사','업무에 AI를 활발히 활용하고 있지만, 보안 체계는 더 보완해야 합니다.'],
   guard:['보안을 먼저 챙긴 회사','보안 체계는 잘 갖춰져 있고, AI 도입은 검증하면서 신중하게 진행하고 있습니다.'],
-  basic:['기본 체계를 갖추는 회사','AI 활용과 보안 체계 모두 기본부터 갖춰 나가는 단계입니다.']
+  basic:['기본 체계를 갖춰나가는 회사','AI 활용과 보안 체계 모두 기본부터 갖춰 나가는 단계입니다.']
 };
 const budgetValues = {b1:.3,b2:.75,b3:2,b4:4,b5:7.5,b6:20,b7:40,b8:75,b9:150};
 const sizeValues = {s1:5,s2:30,s3:75,s4:200,s5:400,s6:750,s7:3000,s8:8000};

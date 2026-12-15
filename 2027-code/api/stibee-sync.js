@@ -26,7 +26,7 @@ button:disabled{opacity:.5}
 </style>
 <main>
 <h1>2027 설문 운영 현황</h1>
-<p>공통 설문과 스폰서 설문 참여 현황을 확인하고 통계용 CSV를 내려받으세요. 독려 메일 발송 전에는 공통 설문 완료자를 스티비에 반영할 수 있습니다.</p>
+<p>공통 설문과 스폰서 설문 참여 현황을 확인하세요. 관리자 암호로 확인한 뒤 응답자 정보와 문항별 응답이 담긴 CSV를 내려받을 수 있습니다.</p>
 <form id="sync">
 <label for="secret">관리자 연동 암호</label>
 <input id="secret" type="password" required autocomplete="off">
@@ -35,6 +35,7 @@ button:disabled{opacity:.5}
 <button type="button" id="download" disabled>통합 응답 CSV 다운로드</button>
 </form>
 <p id="status" role="status" aria-live="polite"></p>
+<p>독려 메일 발송 전 <strong>스티비에 반영</strong>을 누르면 주소록의 완료 필드가 갱신됩니다.</p>
 <section id="report" hidden>
 <h2>참여 현황</h2>
 <dl id="counts"></dl>

@@ -26,57 +26,128 @@ export function surveyCounts(data) {
   return {common:common.length,emailCount,sponsorParticipants,sponsors:[...counts.values()]};
 }
 
-const header=['응답 ID','제출 시각','설문','문항 버전','문항 ID','문항','세부 항목','값 ID','응답','기타 입력'];
 const csvCell=value=>{
   const raw=String(value??'');
   const safe=/^[\s\uFEFF]*[=+@-]/u.test(raw)||/^[\t\r\n]/u.test(raw)?"'"+raw:raw;
   return '"'+safe.replaceAll('"','""')+'"';
 };
 
-function appendAnswers(lines,base,questions,answers,other) {
-  const byId=new Map(questions.map(q=>[q.id,q]));
-  function push(id,label,part,key,value,detail){
-    lines.push([...base,id,label,part,key,value,detail].map(csvCell).join(','));
-  }
-  for(const [id,value] of Object.entries(answers||{})){
-    const q=byId.get(id);
-    const options=new Map((q?.options||[]).map(o=>[o.id,o]));
-    const label=q?.title||id;
-    if(value && !Array.isArray(value) && typeof value==='object'){
-      const levels=new Map((q?.levels||[]).map(level=>[String(level.id),level.label]));
-      for(const [key,score] of Object.entries(value)){
-        const display=q?.type==='allocation'?score+'%':levels.get(String(score))??score;
-        push(id,label,options.get(key)?.label||key,key,display,'');
+const identityColumns=[
+  ['company','회사명'],['dept','부서'],['title','직급'],['name','성명'],
+  ['mobile','휴대폰 번호'],['phone','일반 전화번호'],['email','이메일']
+];
+const consentColumns=[
+  ['consent_collect','개인정보 수집 및 이용 동의'],
+  ['consent_marketing','뉴스레터 및 행사 안내 수신 동의'],
+  ['consent_delivery','경품 발송 위탁 동의']
+];
+const consentLabel=value=>value==='yes'?'동의':value==='no'?'미동의':'';
+const scoreColumns=[
+  ['ax','AX 지수'],['sec','보안 지수'],['confidence','보안 자체 평가 지수'],['readiness','보안 체계 준비도']
+];
+const sponsorOrder=['digitalrealty','nutanix','tocsg','airquay'];
+const timeFormat=new Intl.DateTimeFormat('sv-SE',{
+  timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'
+});
+function localTime(value){
+  const timestamp=Date.parse(value);
+  return Number.isFinite(timestamp)?timeFormat.format(timestamp):value;
+}
+
+function questionColumns(versions){
+  const columns=new Map();
+  for(const questions of versions){
+    for(const q of questions){
+      const title=q.title.trim().replace(/\s+/gu,' ');
+      if(['allocation','grid','likert'].includes(q.type)){
+        for(const option of q.options){
+          const key=q.id+'/'+option.id;
+          const unit=q.type==='allocation'?' (%)':'';
+          if(!columns.has(key))columns.set(key,{id:q.id,part:option.id,title:title+' / '+option.label+unit});
+        }
+      }else{
+        if(!columns.has(q.id))columns.set(q.id,{id:q.id,title});
+        const key=q.id+'/other';
+        if(q.options.some(option=>option.other)&&!columns.has(key)){
+          columns.set(key,{id:q.id,other:true,title:title+' / 기타 직접 입력'});
+        }
       }
-      continue;
-    }
-    for(const key of Array.isArray(value)?value:[value]){
-      const option=options.get(key);
-      push(id,label,'',q?.type==='short_text'?'':key,option?.label??key,option?.other?other?.[id]:'');
     }
   }
+  return [...columns.values()];
+}
+
+function answerCells(columns, questions, answers, other){
+  const byId=new Map(questions.map(q=>[q.id,q]));
+  return columns.map(column=>{
+    const value=answers?.[column.id];
+    if(value==null)return '';
+    const question=byId.get(column.id);
+    if(column.other)return other?.[column.id]??'';
+    if(column.part!==undefined){
+      const score=value[column.part];
+      if(score==null)return '';
+      if(question?.type==='allocation')return score;
+      return question?.levels?.find(level=>String(level.id)===String(score))?.label??score;
+    }
+    const optionLabel=key=>question?.options.find(option=>option.id===key)?.label??key;
+    if(Array.isArray(value))return value.map(optionLabel).join(' | ');
+    return question?.type==='short_text'?value:optionLabel(value);
+  });
 }
 
 export function surveyCsv(data,secret){
+  // Leave historic columns available for older submissions, with current questions first.
+  const configs=[data.latest,...[...data.configs.values()].reverse()];
+  const commonColumns=questionColumns(configs.map(config=>config.common));
+  const profileColumns=questionColumns(configs.map(config=>config.profile));
+  const sponsorVersions=new Map();
+  for(const config of configs){
+    for(const sponsor of config.sponsors){
+      if(!sponsorVersions.has(sponsor.id))sponsorVersions.set(sponsor.id,[]);
+      sponsorVersions.get(sponsor.id).push(sponsor);
+    }
+  }
+  const sponsorIds=[...new Set([...sponsorOrder.filter(id=>sponsorVersions.has(id)),...sponsorVersions.keys()])];
+  const sponsors=sponsorIds.map(id=>{
+    const versions=sponsorVersions.get(id);
+    return {id,name:versions[0].name,columns:questionColumns(versions.map(version=>version.questions))};
+  });
+  const header=[
+    '응답 ID','공통 설문 제출일시 (한국시간)','공통 문항 버전',
+    ...commonColumns.map(column=>column.title),
+    ...scoreColumns.map(([,label])=>label),
+    ...sponsors.flatMap(({name,columns})=>[
+      '['+name+'] 참여 상태','['+name+'] 제출일시 (한국시간)','['+name+'] 문항 버전','['+name+'] 개인정보 제3자 제공 동의',
+      ...columns.map(column=>'['+name+'] '+column.title)
+    ]),
+    ...profileColumns.map(column=>column.title),
+    ...identityColumns.map(([,label])=>label),
+    ...consentColumns.map(([,label])=>label)
+  ];
   const lines=[header.map(csvCell).join(',')];
-  for(const [id,event] of commonEntries(data)){
+  const entries=commonEntries(data).sort(([,a],[,b])=>Date.parse(a.at)-Date.parse(b.at));
+  for(const [id,event] of entries){
     const record=event.record;
     const config=data.configs.get(record.revision)||data.latest;
+    const contact=data.contact.get(id);
     const exportId=createHmac('sha256',secret).update('survey-report:'+id).digest('hex');
-    const base=[exportId,event.at,'공통',record.revision];
-    appendAnswers(lines,base,config.common,record.answers,record.other);
-    appendAnswers(lines,base,config.profile,record.profile,{});
-    if(record.scores){
-      for(const [id,label] of [['ax','AX 지수'],['sec','보안 지수']]){
-        lines.push([...base,id,label,'','',record.scores[id],''].map(csvCell).join(','));
-      }
-    }
-    for(const [sponsorId,submission] of data.sponsor.get(id)||[]){
-      const record=submission.record;
-      const sponsor=(data.configs.get(record.revision)||config).sponsors.find(s=>s.id===sponsorId);
-      appendAnswers(lines,[exportId,submission.at,sponsor?.name||sponsorId,record.revision],
-        sponsor?.questions||[],record.answers,record.other);
-    }
+    const cells=[
+      exportId,localTime(event.at),record.revision,
+      ...answerCells(commonColumns,config.common,record.answers,record.other),
+      ...scoreColumns.map(([key])=>record.scores?.[key]),
+      ...sponsors.flatMap(({id:sponsorId,columns})=>{
+        const submission=data.sponsor.get(id)?.get(sponsorId);
+        const answer=submission?.record;
+        const sponsorConfig=(data.configs.get(answer?.revision)||config).sponsors.find(s=>s.id===sponsorId);
+        return [submission?'완료':'미참여',localTime(submission?.at),answer?.revision,consentLabel(answer?.consent_share),
+          ...answerCells(columns,sponsorConfig?.questions||[],answer?.answers,answer?.other)];
+      }),
+      ...answerCells(profileColumns,config.profile,record.profile,{}),
+      ...identityColumns.map(([key])=>contact[key]),
+      ...consentColumns.map(([key])=>consentLabel(contact[key]))
+    ];
+    lines.push(cells.map(csvCell).join(','));
   }
   return '\uFEFF'+lines.join('\r\n');
 }
