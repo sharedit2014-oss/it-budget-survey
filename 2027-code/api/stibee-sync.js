@@ -6,7 +6,8 @@ import { createSurvey } from '../lib/survey.mjs';
 import { surveyCounts, surveyCsv } from '../lib/admin-report.mjs';
 
 const addressBook = '536213';
-const field = 'surveycomplete';
+const field = process.env.STIBEE_COMPLETION_FIELD?.trim() || 'surveycomplete';
+const directoryPageSize = 1000;
 const pageSize = 24;
 const survey = createSurvey(googleStore);
 const page = String.raw`<!doctype html>
@@ -107,13 +108,13 @@ async function request(body) {
     headers: {'Content-Type':'application/json', Authorization:'Bearer '+secret.value},
     body: JSON.stringify(body)
   });
-  const data = await response.json();
-  if (!response.ok) throw Error(data.message);
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) throw Error(data?.message || '서버 응답을 확인하지 못했습니다. 다시 시도해 주세요.');
   return data;
 }
 
 function counts() {
-  return '완료자 '+plan.total+'명 중 반영 '+plan.updated+'명, 주소록에 없음 '+plan.missing+'명';
+  return '대상 '+plan.total+'명, 수정 요청 성공 '+plan.updated+'명, 주소록에 없음 '+plan.missing+'명';
 }
 
 form.addEventListener('submit', async event => {
@@ -147,7 +148,29 @@ apply.addEventListener('click', async () => {
       status.textContent = counts();
       if (result.more) await new Promise(resolve => setTimeout(resolve, 700));
     } while (result.more);
-    status.textContent = counts()+'\n반영이 끝났습니다. 스티비 주소록에서 미응답 세그먼트를 확인해 주세요.';
+    if (!plan.updated) {
+      status.textContent = counts()+'\n설문에 입력한 이메일이 이 스티비 주소록에 있는지 확인해 주세요.';
+      plan = null;
+      return;
+    }
+    status.textContent = counts()+'\n스티비 주소록에서 저장된 값을 확인하고 있습니다…';
+    let offset = 0, verified = 0, found = 0, keySeen = false;
+    do {
+      result = await request({action:'verify', cutoff:plan.cutoff, offset});
+      verified += result.verified;
+      found += result.found;
+      keySeen ||= result.keySeen;
+      offset = result.nextOffset;
+      if (offset !== null && found < plan.updated) await new Promise(resolve => setTimeout(resolve, 650));
+    } while (offset !== null && found < plan.updated);
+    status.textContent = counts()+'\n스티비 주소록에서 완료 값이 확인된 구독자 '+verified+'명';
+    if (verified < plan.updated) {
+      status.textContent += keySeen
+        ? '\n일부 수정 요청의 완료 값을 확인하지 못했습니다. 잠시 후 다시 반영하고 발송 대상을 확인해 주세요.'
+        : '\n주소록에서 연동 필드 키 '+result.field+'를 확인해 주세요. 필드 이름과 키는 별개입니다.';
+    } else {
+      status.textContent += '\n반영이 끝났습니다. 스티비의 미응답 세그먼트에서 발송 대상을 확인해 주세요.';
+    }
     plan = null;
   } catch (error) {
     status.textContent = counts()+'\n'+error.message;
@@ -173,6 +196,40 @@ export function completedEmails(data, cutoff) {
   return [...emails];
 }
 
+class StibeeError extends Error {}
+
+async function stibeeError(response,{allowMissing=false}={}){
+  const error = await response.json().catch(() => null);
+  const code = error?.code;
+  if (allowMissing && code === 'Errors.List.NotExistEmail') return 'missing';
+  if (response.status === 401 || response.status === 403 || code === 'Errors.Authorization.PermissionDenied') {
+    throw new StibeeError('스티비 API 키가 주소록 536213을 수정할 수 있는지 확인해 주세요.');
+  }
+  if (response.status === 429) {
+    throw new StibeeError('스티비의 요청 한도에 도달했습니다. 잠시 후 다시 반영해 주세요.');
+  }
+  throw new StibeeError('스티비가 요청을 처리하지 못했습니다 (HTTP '+response.status+'). 연동 필드 키 '+field+'를 확인해 주세요.');
+}
+
+async function verifyCompletion(emails,key,offset){
+  const params = new URLSearchParams({offset:String(offset),limit:String(directoryPageSize)});
+  const response = await fetch('https://api.stibee.com/v2/lists/'+addressBook+'/subscribers?'+params,{
+    headers:{AccessToken:key},signal:AbortSignal.timeout(6500)
+  });
+  if (!response.ok) await stibeeError(response);
+  const rows = await response.json();
+  if (!Array.isArray(rows)) throw new StibeeError('스티비에서 구독자 목록을 확인할 수 없습니다.');
+  const candidates = new Set(emails);
+  const matched = rows.filter(record=>candidates.has(normalizeEmail(record.email)));
+  return {
+    found:matched.length,
+    verified:matched.filter(record=>record.fields?.[field]==='완료').length,
+    keySeen:matched.some(record=>Object.hasOwn(record.fields||{},field)),
+    field,
+    nextOffset:rows.length===directoryPageSize?offset+rows.length:null
+  };
+}
+
 async function markComplete(email, key) {
   const response = await fetch(
     'https://api.stibee.com/v2/lists/'+addressBook+'/subscribers/'+encodeURIComponent(email),
@@ -184,11 +241,7 @@ async function markComplete(email, key) {
     }
   );
   if (response.ok) return 'updated';
-  if (response.status === 400) {
-    const error = await response.json().catch(() => null);
-    if (error?.code === 'Errors.List.NotExistEmail') return 'missing';
-  }
-  throw Error('스티비 반영이 중단됐습니다. 연동 설정을 확인한 뒤 다시 실행해 주세요.');
+  return stibeeError(response,{allowMissing:true});
 }
 
 function tokenFor(value, secret) {
@@ -236,14 +289,18 @@ export default async function handler(req, res) {
       res.setHeader('Content-Disposition','attachment; filename="SharedIT_2027_Survey_Responses.csv"');
       return res.status(200).send(csv);
     }
-    if (body?.action !== 'apply' || !Number.isSafeInteger(body.cutoff) ||
+    const applying=body?.action==='apply';
+    const verifying=body?.action==='verify';
+    if ((!applying&&!verifying) || !Number.isSafeInteger(body.cutoff) ||
       body.cutoff > now || body.cutoff < now - 3600_000 ||
-      typeof body.cursor !== 'string' || !/^(?:[a-f0-9]{64})?$/u.test(body.cursor)) {
+      (applying&&(typeof body.cursor !== 'string' || !/^(?:[a-f0-9]{64})?$/u.test(body.cursor))) ||
+      (verifying&&(!Number.isSafeInteger(body.offset)||body.offset<0||body.offset>100_000))) {
       return res.status(400).json({message:'반영 대상을 다시 확인해 주세요.'});
     }
 
     if (!key) return res.status(503).json({message:'Vercel에 스티비 API 키를 설정해 주세요.'});
     const emails = completedEmails(await survey.exportData(),body.cutoff);
+    if (verifying) return res.status(200).json(await verifyCompletion(emails,key,body.offset));
     const pending = emails.map(email => ({email,index:tokenFor('email:'+email,secret)}))
       .filter(row => row.index > body.cursor)
       .sort((a,b) => a.index < b.index ? -1 : 1);
@@ -259,7 +316,9 @@ export default async function handler(req, res) {
       }
     }
     return res.status(200).json({...counts, cursor:rows.at(-1)?.index || body.cursor, more:pending.length > rows.length});
-  } catch {
-    return res.status(503).json({message:'연동을 마치지 못했습니다. 스티비 API 키와 필드 이름을 확인한 뒤 반영을 다시 실행해 주세요.'});
+  } catch (error) {
+    return res.status(503).json({message:error instanceof StibeeError
+      ? error.message
+      : '연동을 마치지 못했습니다. 잠시 후 다시 실행해 주세요.'});
   }
 }
