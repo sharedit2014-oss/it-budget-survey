@@ -553,7 +553,9 @@ function sponsorLogo(s){
 }
 function sponsorCards(sponsors){
   const focus=state.result.mine.answers.focus_2027||[];
-  return join(sponsors.map(s=>{
+  const rank={digitalrealty:1,nutanix:2,tocsg:3,airquay:4};
+  const ordered=[...sponsors].sort((a,b)=>(rank[a.id]??Infinity)-(rank[b.id]??Infinity));
+  return join(ordered.map(s=>{
     const done=state.result.completed.includes(s.id);
     const relevant=s.related.some(k=>focus.includes(k));
     return '<article class="sponsor-card'+(done?' completed':'')+'"><div class="sponsor-logo">'+sponsorLogo(s)+'</div><div class="sponsor-content">'
