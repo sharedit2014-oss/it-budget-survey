@@ -1,7 +1,7 @@
 import { createSurvey } from '../lib/survey.mjs';
 import { googleStore, configRange, valuesRange } from '../lib/google.mjs';
 import { summarize } from '../lib/engine.mjs';
-import { schemaKey, dates } from '../lib/survey.mjs';
+import { schemaKey, dates, campaignCopy } from '../lib/survey.mjs';
 
 export default async function handler(req,res){
   if(req.method!=='GET')return res.status(405).end();
@@ -9,7 +9,7 @@ export default async function handler(req,res){
     const [versions,common]=await googleStore.ranges([configRange,valuesRange('common')]);
     const latest=versions.at(-1);
     if(!latest)throw Error('Missing survey definition');
-    const cfg={...JSON.parse(latest.slice(3,3+Number(latest[2])).map(chunk=>chunk.slice(1)).join('')),revision:latest[0]};
+    const cfg=campaignCopy({...JSON.parse(latest.slice(3,3+Number(latest[2])).map(chunk=>chunk.slice(1)).join('')),revision:latest[0]});
     const schema=schemaKey(cfg), records=new Map(), seen=new Set();
     for(const row of common){
       if(seen.has(row[1])||!row[3])continue;

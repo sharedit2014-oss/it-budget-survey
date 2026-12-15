@@ -39,6 +39,9 @@ function sponsorBranch(questions,base,draft,{includeUnanswered=false}={}){
 function publicSponsorCopy(title){
   return title.replace(/\s*\((?:DR[0-9-]+|NX[0-9]+|AS[0-9]+)(?:가|이|은|는)[^()]*\)\s*$/u,'');
 }
+function isOnPremCloudQuestion(q, answers){
+  return q.id==='cloud' && q.type==='multi' && answers.infra_mode==='0' && q.options.some(option=>option.id==='none');
+}
 function validateQuestions(questions, input, other, base = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('응답을 확인해 주세요.');
   const answers = {};
@@ -47,6 +50,7 @@ function validateQuestions(questions, input, other, base = {}) {
   for (const q of questions) {
     if (!visibleQuestion(q, {...base,...answers})) { skipped.push(q.id); continue; }
     const fail = () => { throw new Error('문항의 답변을 확인해 주세요. ' + q.title); };
+    if (isOnPremCloudQuestion(q,{...base,...answers})) { answers[q.id]=['none']; continue; }
     const answer = input[q.id];
     const codes = q.options.map(o=>o.id);
     if (q.type === 'short_text') {

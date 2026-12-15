@@ -79,16 +79,30 @@ function assemble(data){
   }
   return {common,contact,sponsor:byId};
 }
+export function campaignCopy(config){
+  const labels={
+    infra_mode:{'4':['전면 클라우드','전부 클라우드']},
+    sec_controls:{backup:['불변 백업','WORM 스토리지']}
+  };
+  return {...config,common:config.common.map(question=>{
+    const fields=labels[question.id];
+    if(!fields)return question;
+    return {...question,options:question.options.map(option=>{
+      const rename=fields[option.id];
+      return rename ? {...option,label:option.label.replace(rename[0],rename[1])} : option;
+    })};
+  }),sponsors:config.sponsors.map(sponsor=>({...sponsor,time:'1'}))};
+}
 function readDefinitions(rows,fallback){
   const configs=new Map();
-  if(fallback)configs.set(fallback.revision,fallback);
+  if(fallback)configs.set(fallback.revision,campaignCopy(fallback));
   for(const row of rows){
     const length=Number(row[2]);
     if(!length||!row[0])continue;
     const parsed=JSON.parse(row.slice(3,3+length).map(chunk=>chunk.slice(1)).join(''));
     if(parsed.flowVersion!==3)continue;
     parsed.sponsors=parsed.sponsors.map(s=>({...s,questions:s.questions.map(q=>({...q,title:publicSponsorCopy(q.title)}))}));
-    configs.set(row[0],{...parsed,revision:row[0]});
+    configs.set(row[0],campaignCopy({...parsed,revision:row[0]}));
   }
   return {latest:[...configs.values()].at(-1),configs};
 }
