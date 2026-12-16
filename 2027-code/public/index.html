@@ -21,8 +21,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 .sponsor-card{display:flex;flex-direction:column;padding:15px;gap:12px}.sponsor-card.completed{background:#f7fafc;border-color:#d7e3ee}.sponsor-logo{display:grid;place-items:center;min-height:64px;text-align:center;color:var(--navy);font-size:1.25rem;padding:4px 7px}
 .sponsor-logo img{display:block;margin:0;width:min(180px,100%);height:48px;object-fit:contain;object-position:center}
 .intro-logo{place-items:start;text-align:left;margin-bottom:12px}.intro-logo img{width:min(200px,100%);height:58px;object-position:left center}
-.sponsor-logo img[data-sponsor-logo="airquay"]{width:min(245px,100%)}
-.intro-logo img[data-sponsor-logo="airquay"]{width:min(320px,100%)}
+.sponsor-card .sponsor-logo img[data-sponsor-logo="airquay"]{width:min(400px,100%);height:auto}
+.intro-logo img[data-sponsor-logo="airquay"]{width:min(480px,100%);height:auto}
 .sponsor-intro-block h3{margin-bottom:8px;font-size:1.125rem;font-weight:750}
 .sponsor-intro-block .intro-small{margin:0}
 .sponsor-intro-block .intro-small+.intro-small{margin-top:2.15em}
@@ -464,8 +464,11 @@ function viewQuestion(sponsor){
   const review=reviewingCommon&&!questionReady(q);
   const body=questionBody(q,values[q.id],notes[q.id],locked);
   const description=[q.description,q.optional?'선택 응답입니다. 건너뛸 수 있습니다.':''].filter(Boolean).join(' ');
-  return '<div class="narrow">'+progress(label,state.cursor+1,total)+(sponsor?prizeStrip():'')+'<section class="step-card"><p class="q-meta">'+esc(label)
-    +'</p><h2 tabindex="-1">'+esc(q.title)+'</h2>'+(description?'<p class="intro-small">'+esc(description)+'</p>':'')
+  const branding=sponsor&&state.sponsor.id==='airquay'
+    ? '<div class="sponsor-logo intro-logo">'+sponsorLogo(state.sponsor)+'</div>'
+    : '<p class="q-meta">'+esc(label)+'</p>';
+  return '<div class="narrow">'+progress(label,state.cursor+1,total)+(sponsor?prizeStrip():'')+'<section class="step-card">'+branding
+    +'<h2 tabindex="-1">'+esc(q.title)+'</h2>'+(description?'<p class="intro-small">'+esc(description)+'</p>':'')
     +(review?'<div data-question-review class="has-error" aria-describedby="question-review-error"><p class="intake-error" id="question-review-error" role="alert">이 문항에 답변해 주세요.</p>'+body+'</div>':body)
     +err()+'<div class="step-actions">'+b('previous','이전',true,state.busy)
     +b('next',state.busy?'저장 중…':'다음',false,state.busy||!questionReady(q))+'</div></section></div>';
