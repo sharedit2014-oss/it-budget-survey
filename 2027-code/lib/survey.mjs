@@ -79,6 +79,11 @@ function assemble(data){
   }
   return {common,contact,sponsor:byId};
 }
+const sponsorCopy={
+  "nutanix": {
+    "description": "Nutanix는 하이브리드 클라우드 리더이자 AI 혁신 기업으로, 기업이 애플리케이션과 데이터, AI를 어디서든 안전하게 운영할 수 있는 통합 인프라 소프트웨어 플랫폼을 제공합니다. 전 세계 고객으로부터 신뢰받고 있는 Nutanix는 글로벌 2000대 기업의 50% 이상이 AI를 통해 더 빠르게 혁신하는 동시에, 인프라를 현대화하고 운영을 간소화하며 비용을 관리할 수 있도록 지원하고 있습니다."
+  }
+};
 export function campaignCopy(config){
   const labels={
     infra_mode:{'4':['전면 클라우드','전부 클라우드']},
@@ -91,7 +96,7 @@ export function campaignCopy(config){
       const rename=fields[option.id];
       return rename ? {...option,label:option.label.replace(rename[0],rename[1])} : option;
     })};
-  }),sponsors:config.sponsors.map(sponsor=>({...sponsor,time:'1'}))};
+  }),sponsors:config.sponsors.map(sponsor=>({...sponsor,...sponsorCopy[sponsor.id],time:'1'}))};
 }
 function readDefinitions(rows,fallback){
   const configs=new Map();
