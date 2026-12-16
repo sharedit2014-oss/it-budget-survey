@@ -6,16 +6,6 @@
   ],
   "rewrites": [
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "survey.sharedit.co.kr"
-        }
-      ],
-      "destination": "/campaigns.html"
-    },
-    {
       "source": "/2027-it-budget",
       "destination": "/index.html"
     },
