@@ -89,7 +89,7 @@ const airquayQuestionSettings={
   aq_hci_budget:{optional:true},
   aq_hci_comments:{optional:true,maxLength:500}
 };
-const airquaySurveyIntro="안녕하세요. 상포테크놀로지의 골드 파트너 에어키입니다.\n\n귀사의 가상화 인프라 운영 현황과 비용 부담, 향후 전환 계획을 파악하여 보다 효율적인 인프라 운영 방안을 제안해 드리고자 합니다. 설문에 응답해 주시면 비용 절감 분석, 맞춤형 구성 및 견적, 사전 기술검증(PoC) 등 귀사의 환경에 적합한 자료와 전문 상담을 제공해 드립니다.\n\n특히 SANGFOR aCloud는 서버 가상화부터 Full-Stack HCI까지 지원하는 영구 라이선스를 제공해 라이선스 비용 부담을 줄이고 안정적인 인프라 운영을 지원합니다.";
+const airquaySurveyIntro="안녕하세요. 상포테크놀로지의 골드 파트너 에어키입니다. 에어키는 고객의 IT 인프라 환경과 비즈니스 요구에 최적화된 솔루션을 제안하고, 컨설팅부터 구축 및 기술지원까지 통합 서비스를 제공합니다.\n귀사의 가상화 인프라 운영 현황과 비용 부담, 향후 전환 계획을 파악하여 보다 효율적인 인프라 운영 방안을 제안해 드리고자 합니다. 설문에 응답해 주시면 비용 절감 분석, 맞춤형 구성 및 견적, 사전 기술검증(PoC) 등 귀사의 환경에 적합한 자료와 전문 상담을 제공해 드립니다.\n\n특히 SANGFOR aCloud는 서버 가상화부터 Full-Stack HCI까지 지원하는 영구 라이선스를 제공해 라이선스 비용 부담을 줄이고 안정적인 인프라 운영을 지원합니다.";
 export function campaignCopy(config){
   const labels={
     infra_mode:{'4':['전면 클라우드','전부 클라우드']},
