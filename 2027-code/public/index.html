@@ -26,7 +26,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 .sponsor-intro-block h3{margin-bottom:8px;font-size:1.125rem;font-weight:750}
 .sponsor-intro-block .intro-small{margin:0}
 .sponsor-intro-block .intro-small+.intro-small{margin-top:2.15em}
-.sponsor-intro-rule{width:33.333%;margin:32px auto;border:0;border-top:1px solid #c9d0d8}
+.sponsor-intro-block+.sponsor-intro-block{margin-top:36px}
 .sponsor-intro-block+.actions{margin-top:20px}
 .sponsor-content{display:flex;flex:1;flex-direction:column;align-items:flex-start;border-radius:12px;padding:16px;background:#f2f8fd;gap:7px}.sponsor-card.completed .sponsor-content{background:#eef3f7}.sponsor-content p{color:var(--mid)}.sponsor-content small{margin:0;color:var(--mid);font-size:.9375rem}.sponsor-content .interest{margin:0;padding:2px 8px;background:#daeefd}
 .sponsor-actions{margin-top:auto;width:100%;padding-top:8px}.sponsor-actions .btn{display:flex;width:100%}.done-tag{display:inline-flex;background:#e2edf5;color:#284960;border-radius:7px;padding:7px 13px;font-weight:750}.return-row{margin:20px 0 0}
@@ -726,14 +726,16 @@ function resultPage(){
 function delta(value){return Number.isFinite(value)?(value>0?'+':'')+num(value)+'%p':'—';}
 function sponsorIntro(){
   const s=state.sponsor,isAirquay=s.id==='airquay';
-  const company=s.description&&s.description!==s.tag
-    ? join((isAirquay?s.description.split(/(?<=\.)\s+(?=에어키는)/u):[s.description])
+  const description=s.id==='nutanix'
+    ? s.description?.replace(/(?<=\.)\s+(?=전 세계)/u,'\n\n')
+    : s.description;
+  const company=description&&description!==s.tag
+    ? join((isAirquay?description.split(/(?<=\.)\s+(?=에어키는)/u):[description])
       .map(text=>'<p class="intro-small pre">'+esc(text)+'</p>'))
     : '';
   const survey=s.surveyIntro?'<p class="intro-small pre">'+esc(s.surveyIntro)+'</p>':'';
   const introductions=isAirquay
     ? (company?'<section class="sponsor-intro-block"><h3>상포테크놀로지 회사 소개</h3>'+company+'</section>':'')
-      +(company&&survey?'<hr class="sponsor-intro-rule">':'')
       +(survey?'<section class="sponsor-intro-block"><h3>에어키 회사 소개</h3>'+survey+'</section>':'')
     : company+survey;
   return '<div class="narrow">'+prizeStrip()+'<section class="step-card"><div class="sponsor-logo intro-logo">'+sponsorLogo(s)+'</div>'
