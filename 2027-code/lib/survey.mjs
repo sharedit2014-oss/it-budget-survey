@@ -84,6 +84,12 @@ const sponsorCopy={
     "description": "Nutanix는 하이브리드 클라우드 리더이자 AI 혁신 기업으로, 기업이 애플리케이션과 데이터, AI를 어디서든 안전하게 운영할 수 있는 통합 인프라 소프트웨어 플랫폼을 제공합니다. 전 세계 고객으로부터 신뢰받고 있는 Nutanix는 글로벌 2000대 기업의 50% 이상이 AI를 통해 더 빠르게 혁신하는 동시에, 인프라를 현대화하고 운영을 간소화하며 비용을 관리할 수 있도록 지원하고 있습니다."
   }
 };
+const airquayQuestionSettings={
+  aq_hci_platform:{exclusive:['none','unknown']},
+  aq_hci_budget:{optional:true},
+  aq_hci_comments:{optional:true,maxLength:500}
+};
+const airquaySurveyIntro="안녕하세요. 상포테크놀로지의 골드 파트너 에어키입니다.\n\n귀사의 가상화 인프라 운영 현황과 비용 부담, 향후 전환 계획을 파악하여 보다 효율적인 인프라 운영 방안을 제안해 드리고자 합니다. 설문에 응답해 주시면 비용 절감 분석, 맞춤형 구성 및 견적, 사전 기술검증(PoC) 등 귀사의 환경에 적합한 자료와 전문 상담을 제공해 드립니다.\n\n특히 SANGFOR aCloud는 서버 가상화부터 Full-Stack HCI까지 지원하는 영구 라이선스를 제공해 라이선스 비용 부담을 줄이고 안정적인 인프라 운영을 지원합니다.";
 export function campaignCopy(config){
   const labels={
     infra_mode:{'4':['전면 클라우드','전부 클라우드']},
@@ -96,7 +102,12 @@ export function campaignCopy(config){
       const rename=fields[option.id];
       return rename ? {...option,label:option.label.replace(rename[0],rename[1])} : option;
     })};
-  }),sponsors:config.sponsors.map(sponsor=>({...sponsor,...sponsorCopy[sponsor.id],time:'1'}))};
+  }),sponsors:config.sponsors.map(sponsor=>{
+    const copy={...sponsor,...sponsorCopy[sponsor.id],time:'1'};
+    if(sponsor.id!=='airquay'||!sponsor.questions.some(q=>q.id==='aq_hci_platform'))return copy;
+    return {...copy,surveyIntro:copy.surveyIntro||airquaySurveyIntro,
+      questions:copy.questions.map(q=>airquayQuestionSettings[q.id]?{...q,...airquayQuestionSettings[q.id]}:q)};
+  })};
 }
 function readDefinitions(rows,fallback){
   const configs=new Map();
@@ -143,10 +154,13 @@ export function createSurvey(store,fallback){
     const response=configSet.common.get(id)?.record, contact=configSet.contact.get(id);
     if(!response||contact?.consent_collect!=='yes')return null;
     const config=choose(configSet,response.revision);
+    const latestAirquay=configSet.latest.sponsors.find(item=>item.id==='airquay'&&item.questions.some(q=>q.id==='aq_hci_platform'));
+    const resultConfig=latestAirquay?{...config,sponsors:config.sponsors.map(sponsor=>
+      sponsor.id==='airquay'?{...latestAirquay,revision:configSet.latest.revision}:sponsor)}:config;
     const shares=Object.fromEntries([...(configSet.sponsor.get(id)||new Map())]
       .map(([sponsor,event])=>[sponsor,event.record.consent_share]));
     const {answers,profile,scores,revision}=response;
-    return {config,mine:{answers,profile,scores,revision},completed:Object.keys(shares),
+    return {config:resultConfig,mine:{answers,profile,scores,revision},completed:Object.keys(shares),
       consent:{delivery:contact.consent_delivery||'',shares},currentSettings:configSet.latest.settings,status:dates(configSet.latest),
       stats:summarize(config,peerRows(configSet,config),{id,answers,profile,scores})};
   }
@@ -216,7 +230,12 @@ export function createSurvey(store,fallback){
     async submitSponsor([data]) {
       const id=hash(data?.id),{configSet,result}=await owner(id);ensureOpen(configSet.latest);
       if(result.mine.revision!==data.revision)throw new UserError('공통 결과를 다시 열어 주세요.',409);
-      const sponsor=result.config.sponsors.find(item=>item.id===data.sponsor);
+      const activeSponsor=result.config.sponsors.find(item=>item.id===data.sponsor);
+      if(!activeSponsor)throw new UserError('스폰서 설문을 확인해 주세요.');
+      if(data.sponsorRevision!==activeSponsor.revision)
+        throw new UserError('스폰서 설문 문항이 바뀌었습니다. 결과를 다시 열어 주세요.',409);
+      const sponsorRevision=data.sponsorRevision||data.revision;
+      const sponsor=configSet.configs.get(sponsorRevision)?.sponsors.find(item=>item.id===data.sponsor);
       if(!sponsor)throw new UserError('스폰서 설문을 확인해 주세요.');
       if(result.completed.includes(sponsor.id))return {result};
       const consent=data.consent;
@@ -225,7 +244,7 @@ export function createSurvey(store,fallback){
       const contacts=data.contact?cleanContact(data.contact):{};
       const request='sponsor/'+id+'/'+sponsor.id;
       const items=[
-        ['sponsor',event(id,request,{...answer,sponsor:sponsor.id,revision:result.mine.revision,consent_share:consent.consent_share})],
+        ['sponsor',event(id,request,{...answer,sponsor:sponsor.id,revision:sponsorRevision,consent_share:consent.consent_share})],
         ['contacts',event(id,request,{...contacts,consent_delivery:consent.consent_delivery})]
       ];
       await store.append(items);

@@ -52,9 +52,10 @@ function validateQuestions(questions, input, other, base = {}) {
     const fail = () => { throw new Error('문항의 답변을 확인해 주세요. ' + q.title); };
     if (isOnPremCloudQuestion(q,{...base,...answers})) { answers[q.id]=['none']; continue; }
     const answer = input[q.id];
+    if(q.optional&&(answer==null||(q.type==='short_text'&&typeof answer==='string'&&!answer.trim())))continue;
     const codes = q.options.map(o=>o.id);
     if (q.type === 'short_text') {
-      if (typeof answer !== 'string' || !answer.trim() || [...answer.trim()].length > 30) fail();
+      if (typeof answer !== 'string' || !answer.trim() || [...answer.trim()].length > (q.maxLength||30)) fail();
       answers[q.id]=answer.trim();
       continue;
     }
@@ -62,9 +63,10 @@ function validateQuestions(questions, input, other, base = {}) {
       if (!codes.includes(answer)) fail();
       answers[q.id]=answer;
     } else if (q.type === 'multi') {
+      const exclusive=[].concat(q.exclusive??[]);
       if (!Array.isArray(answer) || !answer.length || answer.some(a=>!codes.includes(a)) ||
           new Set(answer).size!==answer.length || (q.max && answer.length>q.max) ||
-          (q.exclusive && answer.includes(q.exclusive) && answer.length>1)) fail();
+          (answer.length>1 && exclusive.some(code=>answer.includes(code)))) fail();
       answers[q.id]=answer.slice();
     } else {
       if (!answer || typeof answer !== 'object' || Array.isArray(answer)) fail();
