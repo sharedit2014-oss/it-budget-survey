@@ -671,6 +671,13 @@ function distributions(qs,mode){
       :'<details><summary>'+esc(q.title)+'</summary>'+mineRate+(help?'<p class="empty">'+help+'</p>':'')+'<ul>'+lines+'</ul></details>';
   }));
 }
+function ambassadorCard(){
+  return '<section class="panel result-section"><h3>다른 회사의 IT 현황을 계속 받아 보시겠어요?</h3>'
+    +'<p>쉐어드IT가 2027 앰버서더 100명을 선정합니다. 앰버서더는 자기 회사의 도입과 운영 경험을 나누고, 업종과 규모가 비슷한 회사들의 현황을 정리한 리포트를 가장 먼저 받습니다.</p>'
+    +'<p>대상: 임직원 300명 이상 기업의 IT·보안·AX 조직 차장급 이상 또는 팀 리더, 100~299명 기업의 IT 총괄 담당자<br>신청: 12월 31일(목)까지, 선정 발표 1월 8일(금)</p>'
+    +'<div class="actions"><a class="btn secondary" href="https://ambassador.sharedit.co.kr/?src=itsurvey" target="_blank" rel="noopener">앰버서더 안내 보기</a></div>'
+    +'<p>앰버서더 신청은 이 설문과 별개입니다. 설문 응답과 연락처는 앰버서더 신청에 자동으로 넘어가지 않습니다.</p></section>';
+}
 function resultPage(){
   const r=state.result;
   const stats=r.stats, score=r.mine.scores, d=stats.type;
@@ -706,7 +713,7 @@ function resultPage(){
       +(Math.abs(difference)>=20?'<p>'+(difference>0?'실제 갖춘 보안 체계보다 스스로 높게 평가하고 있습니다':'실제 갖춘 보안 체계에 비해 스스로 낮게 평가하고 있습니다')+'</p>':'')+'</section>':'')
     +'<section class="panel faq result-section"><h3>문항별 응답 분포</h3>'+(used||'<p>비교할 응답이 아직 5건이 되지 않습니다</p>')+'</section>'
     +'<div class="actions">'+b('share','동료 IT 담당자에게 설문 링크 보내기',true)+(!state.recovered&&r.status==='open'?b('redo','공통 설문 다시 응답',true):'')
-    +'</div><p id="announcer" role="status"></p><div class="result-next">'+(!state.recovered&&r.config.sponsors.length?prizeStrip():'')+sponsorCTA(true)+'</div></div>';
+    +'</div><p id="announcer" role="status"></p><div class="result-next">'+(!state.recovered&&r.config.sponsors.length?prizeStrip():'')+sponsorCTA(true)+'</div>'+ambassadorCard()+'</div>';
 }
 function delta(value){return Number.isFinite(value)?(value>0?'+':'')+num(value)+'%p':'—';}
 function sponsorIntro(){
@@ -725,7 +732,7 @@ function sponsorDone(){
   const detail=remaining?current+remainingCopy+' 남은 설문은 '+remaining+'개입니다.':eligible?current+'당첨되신 분께는 2027년 1월 중 개별로 연락드립니다.':'';
   return '<div class="narrow">'+prizeStrip(status)+'<section class="step-card"><h2 tabindex="-1">'+esc(remaining?s.name+' 설문 참여가 완료되었습니다.':'모든 스폰서 설문에 참여해 주셔서 감사합니다')+'</h2>'
     +(detail?'<p class="intro-small">'+esc(detail)+'</p>':'')
-    +'<div class="actions">'+(remaining?b('sponsors','다른 스폰서 설문 보러 가기'):'')+b('results','내 결과 다시 보기',Boolean(remaining))+'</div></section></div>';
+    +'<div class="actions">'+(remaining?b('sponsors','다른 스폰서 설문 보러 가기'):'')+b('results','내 결과 다시 보기',Boolean(remaining))+'</div></section>'+(remaining?'':ambassadorCard())+'</div>';
 }
 function consentRadios(name){
   return '<div class="radio-choices">'+join([['yes','예'],['no','아니요']].map(([code,label])=>'<label><input type="radio" name="'+name
