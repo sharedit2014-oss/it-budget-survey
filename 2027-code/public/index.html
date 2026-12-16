@@ -732,7 +732,7 @@ function sponsorDone(){
   const detail=remaining?current+remainingCopy+' 남은 설문은 '+remaining+'개입니다.':eligible?current+'당첨되신 분께는 2027년 1월 중 개별로 연락드립니다.':'';
   return '<div class="narrow">'+prizeStrip(status)+'<section class="step-card"><h2 tabindex="-1">'+esc(remaining?s.name+' 설문 참여가 완료되었습니다.':'모든 스폰서 설문에 참여해 주셔서 감사합니다')+'</h2>'
     +(detail?'<p class="intro-small">'+esc(detail)+'</p>':'')
-    +'<div class="actions">'+(remaining?b('sponsors','다른 스폰서 설문 보러 가기'):'')+b('results','내 결과 다시 보기',Boolean(remaining))+'</div></section>'+(remaining?'':ambassadorCard())+'</div>';
+    +'<div class="actions">'+(remaining?b('sponsors','다른 스폰서 설문 보러 가기'):'')+b('results','내 결과 다시 보기',Boolean(remaining))+'</div></section>'+ambassadorCard()+'</div>';
 }
 function consentRadios(name){
   return '<div class="radio-choices">'+join([['yes','예'],['no','아니요']].map(([code,label])=>'<label><input type="radio" name="'+name
