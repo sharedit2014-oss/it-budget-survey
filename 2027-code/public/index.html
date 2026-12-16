@@ -734,7 +734,12 @@ function sponsorIntro(){
   const company=description&&description!==s.tag
     ? '<p class="intro-small pre">'+esc(description)+'</p>'
     : '';
-  const survey=s.surveyIntro?'<p class="intro-small pre">'+esc(s.surveyIntro)+'</p>':'';
+  const surveyCopy=s.surveyIntro?esc(s.surveyIntro):'';
+  const surveyText=isAirquay
+    ? surveyCopy.replace('에어키입니다. 에어키는','에어키입니다.\n에어키는')
+      .replace('SANGFOR aCloud','<a href="https://www.sangfor.com/kr/cloud-and-infrastructure/products/sangfor-cloud-platform" target="_blank" rel="noopener">$&</a>')
+    : surveyCopy;
+  const survey=surveyText?'<p class="intro-small pre">'+surveyText+'</p>':'';
   const introductions=isAirquay
     ? (company?'<section class="sponsor-intro-block"><h3>상포테크놀로지 회사 소개</h3>'+company+'</section>':'')
       +(survey?'<section class="sponsor-intro-block"><h3>에어키 회사 소개</h3>'+survey+'</section>':'')
