@@ -1,5 +1,6 @@
 {
   "framework": null,
+  "trailingSlash": false,
   "outputDirectory": "public",
   "regions": [
     "icn1"
