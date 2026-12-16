@@ -737,7 +737,8 @@ function sponsorIntro(){
   const introductions=isAirquay
     ? (company?'<section class="sponsor-intro-block"><h3>상포테크놀로지 회사 소개</h3>'+company+'</section>':'')
       +(survey?'<section class="sponsor-intro-block"><h3>에어키 회사 소개</h3>'+survey+'</section>':'')
-    : company+survey;
+    : (s.id==='digitalrealty'?company.replace('2026 글로벌 데이터 인사이트 설문조사(GDIS)',
+        '<a href="https://www.digitalrealty.com/ko/resources/reports/global-data-insights-survey" target="_blank" rel="noopener">$&</a>'):company)+survey;
   return '<div class="narrow">'+prizeStrip()+'<section class="step-card"><div class="sponsor-logo intro-logo">'+sponsorLogo(s)+'</div>'
     +'<h2 tabindex="-1">'+esc(s.tag)+'</h2><p class="intro-small">'+s.questions.length+'문항, 약 1분</p>'
     +introductions+'<div class="actions">'+b('sponsor-start','설문 시작하기')
