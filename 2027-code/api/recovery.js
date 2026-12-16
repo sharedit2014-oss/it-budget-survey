@@ -1,7 +1,7 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { cells,google,googleStore } from '../lib/google.mjs';
 import { createSurvey,UserError } from '../lib/survey.mjs';
-import { createRecovery,normalizeEmail,recoveryConfig,recoverySheet } from '../lib/recovery.mjs';
+import { campaignOrigin,createRecovery,normalizeEmail,recoveryConfig,recoverySheet } from '../lib/recovery.mjs';
 
 const store={
   async read(){return (await googleStore.ranges(["'"+recoverySheet.name+"'!A2:F"]))[0];},
@@ -35,7 +35,8 @@ function sender(config){
 export default async function handler(req,res){
   res.setHeader('Cache-Control','private, no-store, max-age=0');
   res.setHeader('Referrer-Policy','no-referrer');
-  const config=recoveryConfig();
+  const onCampaignHost=req.headers.host===new URL(campaignOrigin).host;
+  const config=recoveryConfig(onCampaignHost?{...process.env,SURVEY_RESULT_ORIGIN:campaignOrigin}:process.env);
   if(!config)return res.status(req.method==='GET'?200:503).json({ok:req.method==='GET',available:false});
   const recovery=createRecovery({store,survey,config,send:sender(config)});
   try{

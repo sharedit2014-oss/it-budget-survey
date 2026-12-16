@@ -1,6 +1,7 @@
 import { createHash,createHmac,randomBytes,timingSafeEqual } from 'node:crypto';
 
 export const recoverySheet={id:2027121704,name:'Vercel 결과 복구',headers:['링크 해시','응답 ID','만료 시각','이메일 해시','접속지 해시','요청 시각']};
+export const campaignOrigin='https://survey.sharedit.co.kr';
 export const cookieName='__Host-sharedit-survey-result';
 const linkLifetime=15*60_000;
 const cookieMaxAge=7*24*60*60;
@@ -13,7 +14,7 @@ export const emailIsValid=email=>email.length<=160&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function recoveryConfig(env=process.env){
   const {RESEND_API_KEY:apiKey,SURVEY_RESULT_FROM:from,SURVEY_RESULT_SECRET:secret}=env;
-  const origin=env.SURVEY_RESULT_ORIGIN||'https://it-budget-survey-2027-code-3d5l.vercel.app';
+  const origin=env.SURVEY_RESULT_ORIGIN||'https://it-budget-survey-2027-code.vercel.app';
   if(!apiKey||!from||!secret||Buffer.byteLength(secret)<32)return null;
   try{
     const url=new URL(origin);
@@ -46,7 +47,7 @@ export function createRecovery({store,survey,config,send,now=Date.now,randomToke
     await store.add([digest(token),recipient.id,at+linkLifetime,emailKey,ipKey,at]);
     await send({
       to:recipient.email,
-      link:config.origin+'/result#verify='+token,
+      link:config.origin+(config.origin===campaignOrigin?'/2027-it-budget':'')+'/result#verify='+token,
       idempotencyKey:'survey-result-'+emailKey+'-'+Math.floor(at/cooldown)
     });
   }
