@@ -114,7 +114,7 @@ async function request(body) {
 }
 
 function counts() {
-  return '대상 '+plan.total+'명, 수정 요청 성공 '+plan.updated+'명, 주소록에 없음 '+plan.missing+'명';
+  return '대상 '+plan.total+'명, 수정 요청 성공 '+plan.updated+'명, 수정 API에서 주소 없음 '+plan.missing+'명';
 }
 
 form.addEventListener('submit', async event => {
@@ -148,12 +148,7 @@ apply.addEventListener('click', async () => {
       status.textContent = counts();
       if (result.more) await new Promise(resolve => setTimeout(resolve, 700));
     } while (result.more);
-    if (!plan.updated) {
-      status.textContent = counts()+'\n설문에 입력한 이메일이 이 스티비 주소록에 있는지 확인해 주세요.';
-      plan = null;
-      return;
-    }
-    status.textContent = counts()+'\n스티비 주소록에서 저장된 값을 확인하고 있습니다…';
+    status.textContent = counts()+'\n스티비 주소록에서 이메일과 완료 값을 확인하고 있습니다…';
     let offset = 0, verified = 0, found = 0, keySeen = false;
     do {
       result = await request({action:'verify', cutoff:plan.cutoff, offset});
@@ -161,10 +156,17 @@ apply.addEventListener('click', async () => {
       found += result.found;
       keySeen ||= result.keySeen;
       offset = result.nextOffset;
-      if (offset !== null && found < plan.updated) await new Promise(resolve => setTimeout(resolve, 650));
-    } while (offset !== null && found < plan.updated);
-    status.textContent = counts()+'\n스티비 주소록에서 완료 값이 확인된 구독자 '+verified+'명';
-    if (verified < plan.updated) {
+      if (offset !== null && found < plan.total) await new Promise(resolve => setTimeout(resolve, 650));
+    } while (offset !== null && found < plan.total);
+    status.textContent = counts()+'\n스티비 주소록 '+result.addressBook+'에서 이메일 일치 '+found+'명, 완료 값 확인 '+verified+'명';
+    if (verified < plan.total && plan.missing) {
+      if (found < plan.total) {
+        status.textContent += '\n설문에 입력한 이메일이 이 주소록에 등록돼 있는지 확인해 주세요.';
+      }
+      if (found > plan.updated) {
+        status.textContent += '\n일부 이메일이 주소록 조회에서 확인됐지만 스티비가 수정 요청을 거절했습니다.';
+      }
+    } else if (verified < plan.total) {
       status.textContent += keySeen
         ? '\n일부 수정 요청의 완료 값을 확인하지 못했습니다. 잠시 후 다시 반영하고 발송 대상을 확인해 주세요.'
         : '\n주소록에서 연동 필드 키 '+result.field+'를 확인해 주세요. 필드 이름과 키는 별개입니다.';
@@ -226,13 +228,14 @@ async function verifyCompletion(emails,key,offset){
     verified:matched.filter(record=>record.fields?.[field]==='완료').length,
     keySeen:matched.some(record=>Object.hasOwn(record.fields||{},field)),
     field,
+    addressBook,
     nextOffset:rows.length===directoryPageSize?offset+rows.length:null
   };
 }
 
-async function markComplete(email, key) {
+async function updateSubscriber(path, key) {
   const response = await fetch(
-    'https://api.stibee.com/v2/lists/'+addressBook+'/subscribers/'+encodeURIComponent(email),
+    'https://api.stibee.com/v2/lists/'+addressBook+'/subscribers/'+path,
     {
       method: 'PUT',
       headers: {AccessToken:key, 'Content-Type':'application/json'},
@@ -242,6 +245,13 @@ async function markComplete(email, key) {
   );
   if (response.ok) return 'updated';
   return stibeeError(response,{allowMissing:true});
+}
+async function markComplete(email, key) {
+  const encoded=encodeURIComponent(email);
+  const addressPath=encoded.replace('%40','@');
+  const result=await updateSubscriber(addressPath,key);
+  // Some requests resolve the email only when the separator is URL-encoded.
+  return result==='missing'&&addressPath!==encoded?updateSubscriber(encoded,key):result;
 }
 
 function tokenFor(value, secret) {
