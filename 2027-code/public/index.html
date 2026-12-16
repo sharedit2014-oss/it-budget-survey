@@ -60,7 +60,8 @@ fieldset.has-error,.consent-item.has-error,[data-question-review].has-error{outl
 .ticket-ribbon{position:absolute;top:0;left:0;z-index:3;background:#94561c;color:#fff;padding:.48rem .95rem;font-size:1rem;font-weight:750;border-end-end-radius:12px}
 .ticket-ribbon b{font-size:1.25rem}.gift-halo{display:grid;place-items:center;position:relative;width:202px;height:202px;border-radius:50%;background:radial-gradient(circle,#fff 22%,#fff2e0 62%,#F7E2C3 100%);isolation:isolate}
 .gift-halo::before{content:"";position:absolute;width:94px;height:13px;bottom:24px;background:#7c4c2527;filter:blur(5px);border-radius:50%}
-.gift-halo img{position:absolute;z-index:1;left:53.5%;top:50%;translate:-50% -50%;display:block;width:258px;max-width:none;height:auto;clip-path:circle(100px at center);mix-blend-mode:multiply;animation:gift-appear .6s ease both}
+.gift-halo-image{position:absolute;inset:0;z-index:1;border-radius:inherit;overflow:hidden;mix-blend-mode:multiply}
+.gift-halo img{position:absolute;left:53.5%;top:50%;translate:-50% -50%;display:block;width:258px;max-width:none;height:auto;animation:gift-appear .6s ease both}
 .spark{font-size:19px;position:absolute;z-index:2;color:#a66e34;animation:gift-glimmer 4s ease-in-out infinite}
 .spark:nth-child(1){left:-.35em;top:17%}.spark:nth-child(2){right:-.35em;top:23%;animation-delay:.7s}.spark:nth-child(3){right:-.1em;bottom:16%;animation-delay:1.2s}.spark:nth-child(4){left:.12em;bottom:23%;animation-delay:1.7s}.spark:nth-child(5){right:14%;top:6%;color:#d5a756;animation-delay:2.2s}
 @keyframes gift-appear{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
@@ -78,7 +79,7 @@ fieldset.has-error,.consent-item.has-error,[data-question-review].has-error{outl
 .prize-strip{display:flex;align-items:center;gap:.72rem;background:#fff6ea;border:1px solid #f1d9b5;border-radius:11px;padding:.4rem .75rem;margin:0 0 .85rem;text-align:left;color:#6b3e12;font-size:1rem;font-weight:700}
 .mini-gift{display:grid;place-items:center;position:relative;border-radius:50%;width:56px;height:56px;flex:none;overflow:hidden;background:#ffedd2;isolation:isolate}
 .mini-gift img{position:absolute;left:54%;top:50%;translate:-50% -50%;width:80px;height:auto;max-width:none;mix-blend-mode:multiply}.result-next .prize-strip{width:fit-content;margin:0 auto .85rem}
-@media(max-width:680px){.ticket-body{display:block}.ticket-body::before,.ticket-body::after{display:none}.ticket-visual{min-height:232px}.ticket-copy{border-left:0;border-top:1px dashed #dfb780;padding:1.25rem}.ticket-steps{display:grid;gap:.55rem}.ticket-steps li+li::before{display:none}.gift-ticket{margin-block:.9rem 1.2rem}.gift-halo{width:176px;height:176px}.gift-halo img{width:228px;clip-path:circle(87px at center)}.prize-strip{line-height:1.45}.survey-period{font-size:1.125rem}}
+@media(max-width:680px){.ticket-body{display:block}.ticket-body::before,.ticket-body::after{display:none}.ticket-visual{min-height:232px}.ticket-copy{border-left:0;border-top:1px dashed #dfb780;padding:1.25rem}.ticket-steps{display:grid;gap:.55rem}.ticket-steps li+li::before{display:none}.gift-ticket{margin-block:.9rem 1.2rem}.gift-halo{width:176px;height:176px}.gift-halo img{width:228px}.prize-strip{line-height:1.45}.survey-period{font-size:1.125rem}}
 @media(prefers-reduced-motion:reduce){.analysis-spinner,.gift-halo img,.spark{animation:none}}
 </style>
 </head>
@@ -630,7 +631,7 @@ function giftCard(){
     +'<div class="ticket-visual"><span class="ticket-ribbon">추첨 <b>'+n+'명</b></span><div class="gift-halo">'
     +'<span class="spark" aria-hidden="true">✧</span><span class="spark" aria-hidden="true">•</span><span class="spark" aria-hidden="true">✦</span>'
     +'<span class="spark" aria-hidden="true">•</span><span class="spark" aria-hidden="true">✧</span>'
-    +'<img src="'+giftImage+'" alt="'+esc(p.product)+'" width="350" height="350"></div></div>'
+    +'<div class="gift-halo-image"><img src="'+giftImage+'" alt="'+esc(p.product)+'" width="350" height="350"></div></div></div>'
     +'<div class="ticket-copy"><p class="ticket-kicker">스폰서 설문 참여 경품</p><h2 id="prize-heading">추첨으로 '+n+'명께<br>커피 한 잔을 드립니다</h2>'
     +'<p class="ticket-product">'+esc(p.product)+'</p><p class="ticket-type">모바일 기프티콘</p>'
     +'<p class="ticket-announcement"><strong>발표</strong> '+esc(p.announce)+'</p></div></div>'
