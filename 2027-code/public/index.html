@@ -16,7 +16,11 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 .count-copy{color:var(--mid);margin-bottom:12px}.count-copy strong{color:var(--deep)}.status-message{font-weight:750;color:var(--deep);margin:8px 0}
 .metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.metric-grid .panel{padding:20px}.metric-grid .panel h3{line-height:1.45}
 .type-cta{margin-top:16px}.type-cta .btn{background:#f7fcff;color:var(--deep);border-color:#c6e4f6}.type-cta .btn:hover{background:#e9f7ff}
-.result-next{margin:24px 0 0;padding:24px;border-radius:14px;background:var(--light);text-align:center}.result-next .btn{min-height:54px;font-size:1.125rem}
+.result-next{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 22px;margin:20px 0 0;padding:clamp(14px,2vw,20px);border:1px solid #cce3f1;border-radius:14px;background:var(--light)}
+.result-next-content{display:flex;align-items:center;gap:13px;min-width:0}
+.result-next h2{font-size:clamp(1.125rem,2.1vw,1.375rem);margin:0 0 4px}
+.result-next p{color:var(--mid);font-size:.9375rem;line-height:1.5}
+.result-next .btn{min-height:48px;white-space:nowrap}
 .sponsors-page h1{font-size:clamp(2rem,5vw,3.125rem)}.sponsor-grid{align-items:stretch;gap:16px}
 .sponsor-card{display:flex;flex-direction:column;padding:15px;gap:12px}.sponsor-card.completed{background:#f7fafc;border-color:#d7e3ee}.sponsor-logo{display:grid;place-items:center;min-height:64px;text-align:center;color:var(--navy);font-size:1.25rem;padding:4px 7px}
 .sponsor-logo img{display:block;margin:0;width:min(180px,100%);height:48px;object-fit:contain;object-position:center}
@@ -42,7 +46,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 .field.has-error input,fieldset.has-error,.consent-item.has-error,[data-question-review].has-error{border-color:#bb3d37;box-shadow:0 0 0 2px #bb3d3726;background:#fff6f5}
 fieldset.has-error,.consent-item.has-error,[data-question-review].has-error{outline:1px solid #bb3d37;outline-offset:3px}
 [data-question-review].has-error{border-radius:10px}
-@media(max-width:720px){.metric-grid,.contact-summary dl{grid-template-columns:1fr}.top-label{font-size:.9375rem}.top-inner{min-height:68px;height:auto;padding-block:10px}.step-card{padding:18px}.step-head{align-items:flex-start}.step-head span:last-child{white-space:nowrap}.hero h1{font-size:clamp(2.1rem,8vw,3rem)}.meter{grid-template-columns:minmax(0,1.15fr) minmax(44px,.75fr) auto}.result-next{padding:17px}.result-next .btn{width:100%}.step-actions .btn{white-space:normal}.policy-lines{padding-inline-start:18px}}
+@media(max-width:720px){.metric-grid,.contact-summary dl{grid-template-columns:1fr}.top-label{font-size:.9375rem}.top-inner{min-height:68px;height:auto;padding-block:10px}.step-card{padding:18px}.step-head{align-items:flex-start}.step-head span:last-child{white-space:nowrap}.hero h1{font-size:clamp(2.1rem,8vw,3rem)}.meter{grid-template-columns:minmax(0,1.15fr) minmax(44px,.75fr) auto}.result-next{grid-template-columns:minmax(0,1fr)}.result-next .btn{width:100%;white-space:normal}.step-actions .btn{white-space:normal}.policy-lines{padding-inline-start:18px}}
 @media(max-width:390px){.grid-row .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.alloc-row{grid-template-columns:minmax(116px,1.2fr) minmax(44px,1fr) 40px}.sponsor-content{padding:13px}.top-label{font-size:.9375rem}}
 .survey-period{display:flex;align-items:flex-start;gap:.65rem;margin:0 0 1.15rem;color:var(--deep);font-size:clamp(1.125rem,2.1vw,1.375rem);font-weight:400;line-height:1.5}
 .survey-period [aria-hidden=true]{flex:none}
@@ -78,7 +82,7 @@ fieldset.has-error,.consent-item.has-error,[data-question-review].has-error{outl
 .ticket-notes{margin:.68rem 0 0;color:#62584d;font-size:.9375rem;line-height:1.57;padding-inline-start:1.17rem}
 .prize-strip{display:flex;align-items:center;gap:.72rem;background:#fff6ea;border:1px solid #f1d9b5;border-radius:11px;padding:.4rem .75rem;margin:0 0 .85rem;text-align:left;color:#6b3e12;font-size:1rem;font-weight:700}
 .mini-gift{display:grid;place-items:center;position:relative;border-radius:50%;width:56px;height:56px;flex:none;overflow:hidden;background:#ffedd2;isolation:isolate}
-.mini-gift img{position:absolute;left:54%;top:50%;translate:-50% -50%;width:80px;height:auto;max-width:none;mix-blend-mode:multiply}.result-next .prize-strip{width:fit-content;margin:0 auto .85rem}
+.mini-gift img{position:absolute;left:54%;top:50%;translate:-50% -50%;width:80px;height:auto;max-width:none;mix-blend-mode:multiply}
 @media(max-width:680px){.ticket-body{display:block}.ticket-body::before,.ticket-body::after{display:none}.ticket-visual{min-height:232px}.ticket-copy{border-left:0;border-top:1px dashed #dfb780;padding:1.25rem}.ticket-steps{display:grid;gap:.55rem}.ticket-steps li+li::before{display:none}.gift-ticket{margin-block:.9rem 1.2rem}.gift-halo{width:176px;height:176px}.gift-halo img{width:228px}.prize-strip{line-height:1.45}.survey-period{font-size:1.125rem}}
 @media(prefers-reduced-motion:reduce){.analysis-spinner,.gift-halo img,.spark{animation:none}}
 </style>
@@ -625,6 +629,14 @@ function prizeStrip(status){
   return '<aside class="prize-strip"><span class="mini-gift"><img src="'+giftImage+'" alt="" width="56" height="56"></span>'
     +'<p>'+(status?esc(status):'스폰서 설문에 참여하고 필요한 동의에 체크하면 이디야커피 카라멜마끼아또 기프티콘 추첨 대상이 됩니다('+num(p.count)+'명)')+'</p></aside>';
 }
+function resultSponsorCard(){
+  const p=prizeDetails();
+  return '<section class="result-next" aria-labelledby="result-sponsor-title">'
+    +'<div class="result-next-content"><span class="mini-gift" aria-hidden="true"><img src="'+giftImage+'" alt="" width="56" height="56"></span>'
+    +'<div><h2 id="result-sponsor-title">스폰서 설문은 한 곳당 약 1분</h2>'
+    +'<p>참여 후 필요한 동의를 완료하면 추첨으로 <strong>'+num(p.count)+'명</strong>에게 '+esc(p.product)+' 기프티콘을 드립니다.</p></div></div>'
+    +b('sponsors','스폰서 설문 참여하기',false,false,'id="sponsor-next"')+'</section>';
+}
 function giftCard(){
   const p=prizeDetails(), status=lottery(), n=num(p.count);
   return '<section class="gift-ticket" aria-labelledby="prize-heading"><div class="ticket-body">'
@@ -696,13 +708,13 @@ function resultPage(){
   const mapTabs=[['all','전체'],['size','같은 규모'],['industry','같은 업종'],['job','같은 직무']];
   const panel=(id,title)=>'<section class="panel"><h3>'+title+'</h3>'+
     (distributions(r.config.common.filter(q=>q.id===id),'plain')||'<p>비교할 응답이 아직 5건이 되지 않습니다</p>')+'</section>';
-  const sponsorCTA=(large=false)=>!state.recovered&&r.config.sponsors.length?b('sponsors','스폰서 설문 참여하고 경품 받기',false,false,large?'id="sponsor-next"':''):'';
+  const showSponsors=!state.recovered&&r.config.sponsors.length>0;
   const peerNote=(value,unit)=>Number.isFinite(value)?'같은 규모 회사 중앙값 '+num(value)+unit:'같은 규모 회사 응답이 5건 이상 모이면 비교해 드립니다';
   const used=distributions(r.config.common,'details');
   return '<div class="container results"><div class="result-hero"><section class="result-type"><p class="eyebrow">나의 설문 결과</p><h1 tabindex="-1">'
     +(d?'우리 회사는 “'+esc(d.name)+'”입니다':'공통 설문 제출 완료')+'</h1><p>'+(d?esc(d.description):'설문 응답이 저장되었습니다.')+'</p>'
     +(score?'<div class="scores"><article>AX 지수<b>'+score.ax+'</b></article><article>보안 지수<b>'+score.sec+'</b></article></div>':'')
-    +'<div class="type-cta">'+sponsorCTA()+'</div></section><section class="map-panel result-map"><h3>AI 활용과 보안 대비, 다른 회사와 비교하면?</h3><div class="chips" aria-label="비교 대상">'
+    +'<div class="type-cta">'+(showSponsors?b('sponsors','스폰서 설문 참여하고 경품 받기'):'')+'</div></section><section class="map-panel result-map"><h3>AI 활용과 보안 대비, 다른 회사와 비교하면?</h3><div class="chips" aria-label="비교 대상">'
     +join(mapTabs.map(([v,t])=>chip('data-group',v,t,state.group===v)))+'</div><div id="compare-map">'+map(stats,score,state.group)+'</div></section></div>'
     +'<div class="metric-grid result-section"><section class="panel"><h3>직원 한 명당 IT 예산(추정)</h3>'
     +(Number.isFinite(stats.budget.mine)?'<span class="metric">'+num(stats.budget.mine)+'만원</span><p>'+peerNote(stats.budget.peer,'만원')+'</p>'
@@ -724,7 +736,7 @@ function resultPage(){
       +(Math.abs(difference)>=20?'<p>'+(difference>0?'실제 갖춘 보안 체계보다 스스로 높게 평가하고 있습니다':'실제 갖춘 보안 체계에 비해 스스로 낮게 평가하고 있습니다')+'</p>':'')+'</section>':'')
     +'<section class="panel faq result-section"><h3>문항별 응답 분포</h3>'+(used||'<p>비교할 응답이 아직 5건이 되지 않습니다</p>')+'</section>'
     +'<div class="actions">'+b('share','동료 IT 담당자에게 설문 링크 보내기',true)+(!state.recovered&&r.status==='open'?b('redo','공통 설문 다시 응답',true):'')
-    +'</div><p id="announcer" role="status"></p><div class="result-next">'+(!state.recovered&&r.config.sponsors.length?prizeStrip():'')+sponsorCTA(true)+'</div>'+ambassadorCard()+'</div>';
+    +'</div><p id="announcer" role="status"></p>'+(showSponsors?resultSponsorCard():'')+ambassadorCard()+'</div>';
 }
 function delta(value){return Number.isFinite(value)?(value>0?'+':'')+num(value)+'%p':'—';}
 function sponsorIntro(){
