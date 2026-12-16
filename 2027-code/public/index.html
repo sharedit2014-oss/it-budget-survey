@@ -736,8 +736,7 @@ function sponsorIntro(){
     : '';
   const surveyCopy=s.surveyIntro?esc(s.surveyIntro):'';
   const surveyText=isAirquay
-    ? surveyCopy.replace('에어키입니다. 에어키는','에어키입니다.\n에어키는')
-      .replace('SANGFOR aCloud','<a href="https://www.sangfor.com/kr/cloud-and-infrastructure/products/sangfor-cloud-platform" target="_blank" rel="noopener">$&</a>')
+    ? surveyCopy.replace('SANGFOR aCloud','<a href="https://www.sangfor.com/kr/cloud-and-infrastructure/products/sangfor-cloud-platform" target="_blank" rel="noopener">$&</a>')
     : surveyCopy;
   const survey=surveyText?'<p class="intro-small pre">'+surveyText+'</p>':'';
   const introductions=isAirquay
