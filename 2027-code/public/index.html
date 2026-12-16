@@ -28,10 +28,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 .check-line input,.radio-choices input{width:20px;height:20px;flex:none;accent-color:var(--deep);margin:4px 0 0}.radio-choices{display:flex;gap:18px;margin-top:8px}.radio-choices label{min-width:70px}
 .policy-lines{padding-inline-start:22px;margin:9px 0 0;color:var(--mid);font-size:1rem;line-height:1.7}.policy-lines li+li{margin-top:5px}.policy-summary{color:var(--deep);font-weight:680}.contact-summary dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;margin:0 0 8px}.contact-summary dt{font-weight:750}.contact-summary dd{margin:0;color:var(--mid);overflow-wrap:anywhere}
 .option,.field input{font-size:1.0625rem}.grid-row .chip,.chip,.alloc-row,.meter{font-size:1rem}.alloc-row input[type=range]{min-height:44px}
-[data-intake-form] .profile-choice{border:1px solid var(--edge);border-radius:12px;background:#f5f9fd;margin:0 0 14px;padding:14px clamp(12px,3vw,18px)}
-.profile-choice legend{float:left;width:100%;margin:0 0 10px;padding:0;font-weight:750;color:var(--navy)}
-.profile-choice .chips{clear:both;margin:0}
-[data-intake-form] .profile-choice.has-error{border-color:#bb3d37;background:#fff6f5}
+.ambassador-card > :is(.ambassador-details,.actions,.ambassador-note){margin-top:1.55em}
 .error:empty{display:none}.form-divider{margin-top:28px;padding-top:22px}.step-card fieldset{margin-block:18px}.button-row{display:flex;gap:8px}
 .intake-error{display:block;margin:.4rem 0 0;color:#9b2924;font-size:1rem;font-weight:600}
 .intake-error:empty{display:none}
@@ -513,11 +510,11 @@ function profileView(){
   const total=state.config.common.length;
   return '<div class="narrow">'+progress('마지막 단계: 응답자 정보',total,total,'')+'<section class="step-card"><h2 tabindex="-1">결과를 보기 전에 회사 정보와 연락처를 입력해 주세요</h2>'
     +'<p class="intro-small">같은 규모, 같은 업종 회사와 비교하는 데 사용합니다. 개별 응답은 공개하지 않고 비교 결과에는 통계로만 반영합니다.</p>'
-    +'<form data-intake-form novalidate>'+join(state.config.profile.map(q=>{
+    +'<form data-intake-form novalidate><div class="grids">'+join(state.config.profile.map(q=>{
       const key='profile-'+q.id;
-      return '<fieldset class="profile-choice"'+intakeField(key)+intakeDescription(key)+'><legend>'+esc(q.title)+'</legend><div class="chips">'+join(q.options.map(o=>
+      return '<fieldset class="grid-row"'+intakeField(key)+intakeDescription(key)+'><legend>'+esc(q.title)+'</legend><div class="chips">'+join(q.options.map(o=>
         '<button type="button" class="chip" data-profile="'+esc(q.id)+'" data-value="'+esc(o.id)+'" aria-pressed="'+(state.profile[q.id]===o.id)+'">'+esc(o.label)+'</button>'))+'</div>'+intakeMessage(key)+'</fieldset>';
-    }))
+    }))+'</div>'
     +'<section class="form-divider"><h3>연락처</h3><p class="intro-small">설문 결과 보고서를 보내드리는 데 필요한 정보입니다. 스폰서에게는 스폰서 설문에서 따로 동의하신 경우에만 제공됩니다.</p>'
     +contactFields(state.contact,'data-contact',true)+'</section><section class="form-divider"><h3>개인정보 동의</h3>'
     +consentCheck('collect','[필수] 개인정보 수집 및 이용에 동의합니다',[
@@ -672,11 +669,11 @@ function distributions(qs,mode){
   }));
 }
 function ambassadorCard(){
-  return '<section class="panel result-section"><h3>다른 회사의 IT 현황을 계속 받아 보시겠어요?</h3>'
-    +'<p>쉐어드IT가 2027 앰버서더 100명을 선정합니다. 앰버서더는 자기 회사의 도입과 운영 경험을 나누고, 업종과 규모가 비슷한 회사들의 현황을 정리한 리포트를 가장 먼저 받습니다.</p>'
-    +'<p>대상: 임직원 300명 이상 기업의 IT·보안·AX 조직 차장급 이상 또는 팀 리더, 100~299명 기업의 IT 총괄 담당자<br>신청: 12월 31일(목)까지, 선정 발표 1월 8일(금)</p>'
+  return '<section class="panel result-section ambassador-card"><h3>다른 회사의 IT 현황을 계속 받아 보시겠어요?</h3>'
+    +'<p>쉐어드IT가 2027 앰버서더 100명을 선정합니다.<br>앰버서더는 자기 회사의 도입과 운영 경험을 나누고, 업종과 규모가 비슷한 회사들의 현황을 정리한 리포트를 가장 먼저 받을 수 있습니다.</p>'
+    +'<p class="ambassador-details">대상: 임직원 300명 이상 기업의 IT, 보안, AX 조직 차장급 이상 또는 팀 리더, 100~299명 기업의 IT 총괄 담당자<br>신청: 12월 31일(목)까지, 선정 발표 1월 8일(금)</p>'
     +'<div class="actions"><a class="btn secondary" href="https://ambassador.sharedit.co.kr/?src=itsurvey" target="_blank" rel="noopener">앰버서더 안내 보기</a></div>'
-    +'<p>앰버서더 신청은 이 설문과 별개입니다. 설문 응답과 연락처는 앰버서더 신청에 자동으로 넘어가지 않습니다.</p></section>';
+    +'<p class="ambassador-note">※ 앰버서더 신청은 이 설문과 별개입니다. 설문 응답과 연락처는 앰버서더 신청에 자동으로 넘어가지 않습니다.</p></section>';
 }
 function resultPage(){
   const r=state.result;
