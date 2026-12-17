@@ -93,3 +93,20 @@ test('survey keyword suggestions and previous answers share long word cloud labe
   const rows=Array.from({length:20},(_,i)=>({profile:{industry:'fin'},answers:{issue_2026:i%2?canonical:'메모리 가격'}}));
   assert.deepEqual(summarize(cfg,rows,null).wordCloud.issue_2026.map(x=>[x.label,x.count]),[[canonical,20]]);
 });
+
+test('results rank other responses by count and use all valid topics for percentages',()=>{
+  const policy=cfg.common.find(q=>q.id==='ai_policy');
+  const [one,two]=policy.options;
+  const top='AI 에이전트를 실제 업무에 적용';
+  const runner='사내 데이터 기반 AI 서비스(RAG) 구축';
+  const rows=Array.from({length:201},(_,i)=>({
+    id:String(i),profile:{industry:'fin'},
+    answers:{ai_policy:i<100?one.id:two.id,issue_2027:i<13?top:i<22?runner:i<24?'고객 분석 시스템 교체':'invalid@example.invalid'}
+  }));
+  const own={id:'mine',profile:{industry:'fin'},answers:{ai_policy:one.id,issue_2027:runner}};
+  const stats=summarize(cfg,[...rows,own],own);
+  assert.equal(stats.distribution.ai_policy[one.id],50);
+  assert.equal(stats.distribution.ai_policy[two.id],50);
+  assert.deepEqual(stats.distributionLeaders.ai_policy,[two.id]);
+  assert.deepEqual(stats.wordCloud.issue_2027.map(x=>[x.label,x.count,x.percent]),[[top,13,54.2],[runner,9,37.5]]);
+});

@@ -121,6 +121,7 @@ function safeTopic(input) {
 function terms(rows, id, aliases) {
   const aliasLookup=new Map(Object.entries(aliases).flatMap(([key,values])=>[key,...values].map(x=>[keyword(x),key])));
   const counts=new Map();
+  let total=0;
   for (const row of rows) {
     const source=row.answers[id];
     if (!safeTopic(source)) continue;
@@ -130,9 +131,11 @@ function terms(rows, id, aliases) {
     const normalized=keyword(item.label);
     const previous=counts.get(normalized)||item;
     previous.count++;
+    total++;
     counts.set(normalized,previous);
   }
-  return [...counts].map(([key,entry])=>({key,...entry})).filter(x=>x.count>=3).sort((a,b)=>b.count-a.count).slice(0,40);
+  return [...counts].map(([key,entry])=>({key,...entry,percent:Math.round(1000*entry.count/total)/10}))
+    .filter(x=>x.count>=3).sort((a,b)=>b.count-a.count).slice(0,40);
 }
 function profileCut(rows){
   const reference=rows.filter(x=>x.scores&&canCompare(x));
@@ -166,20 +169,23 @@ function summarize(config, rows, mine) {
     const valid=items.map(fn).filter(Number.isFinite);
     return valid.length>=5?median(valid):null;
   };
-  const distribution={};
+  const distribution={},distributionLeaders={};
   if (peers.length>=5) for (const q of config.common) {
     if (['allocation','short_text'].includes(q.type)) continue;
     const base=q.id==='sec_controls' && sameSize.length>=5?sameSize:peers;
     const answered=base.filter(row=>own(row.answers,q.id));
     if(answered.length<5) continue;
-    distribution[q.id]=Object.fromEntries(q.options.map(o=>{
+    const counts=q.options.map(o=>{
       const selected=answered.filter(row=>{
         const value=row.answers[q.id];
         if(q.type==='grid'||q.type==='likert') return value[o.id]>=(q.type==='grid'?2:3);
         return Array.isArray(value)?value.includes(o.id):value===o.id;
       });
-      return [o.id,Math.round(100*selected.length/answered.length)];
-    }));
+      return [o.id,selected.length];
+    });
+    const highest=Math.max(0,...counts.map(([,count])=>count));
+    distribution[q.id]=Object.fromEntries(counts.map(([id,count])=>[id,Math.round(100*count/answered.length)]));
+    distributionLeaders[q.id]=highest?counts.filter(([,count])=>count===highest).map(([id])=>id):[];
   }
   const budgetRows=peers.filter(x=>own(x.answers,'budget_change'));
   const alloc=(config.common.find(q=>q.id==='alloc_2027')?.options||[]).map(o=>({
@@ -188,7 +194,7 @@ function summarize(config, rows, mine) {
     change:mine.answers.alloc_2027 && mine.answers.alloc_2026 ? mine.answers.alloc_2027[o.id]-mine.answers.alloc_2026[o.id] : null,
     peerChange:calculate(peers,x=>x.answers.alloc_2027?.[o.id]-x.answers.alloc_2026?.[o.id])
   }));
-  return {count:all.length,cut,groups,wordCloud,distribution,type:classify(mine.scores,cut),alloc,
+  return {count:all.length,cut,groups,wordCloud,distribution,distributionLeaders,type:classify(mine.scores,cut),alloc,
     budget:{mine:workerBudget(mine),peer:rangeMedian(sameSize,workerBudget),increasing:calculate(budgetRows,x=>Number(x.answers.budget_change)>0?100:0)},
     staffing:{mine:staffing(mine),peer:rangeMedian(sameSize,staffing)}};
 }
