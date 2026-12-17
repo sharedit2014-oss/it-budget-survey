@@ -746,9 +746,9 @@ function sponsorIntro(){
   const description=s.id==='nutanix'
     ? s.description?.replace(/(?<=\.)\s+(?=전 세계)/u,'\n\n')
     : s.description;
-  const company=description&&description!==s.tag
-    ? '<p class="intro-small pre">'+esc(description)+'</p>'
-    : '';
+  let companyCopy=description&&description!==s.tag?esc(description):'';
+  if(s.id==='tocsg')companyCopy=companyCopy.replace(/\bBSOne\b/u,'<strong>BSOne</strong>');
+  const company=companyCopy?'<p class="intro-small pre">'+companyCopy+'</p>':'';
   const surveyCopy=s.surveyIntro?esc(s.surveyIntro):'';
   const surveyText=isAirquay
     ? surveyCopy.replace('SANGFOR aCloud','<a href="https://www.sangfor.com/kr/cloud-and-infrastructure/products/sangfor-cloud-platform" target="_blank" rel="noopener">$&</a>')
