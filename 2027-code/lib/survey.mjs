@@ -96,6 +96,7 @@ export function campaignCopy(config){
     sec_controls:{backup:['불변 백업','WORM 스토리지']}
   };
   return {...config,common:config.common.map(question=>{
+    if(question.id==='alloc_2027')return {...question,prefill:'',description:"2027년 예상 예산 비중을 분야별로 나눠 주세요."};
     const fields=labels[question.id];
     if(!fields)return question;
     return {...question,options:question.options.map(option=>{
