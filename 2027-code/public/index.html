@@ -87,6 +87,7 @@ fieldset.has-error,.consent-item.has-error,[data-question-review].has-error{outl
 .ticket-steps li{display:flex;align-items:flex-start;gap:.5rem}.ticket-steps li+li::before{content:"→";color:#96602e;font-size:1.1rem;line-height:1.5;flex:none}
 .ticket-steps li>span{width:28px;height:28px;display:inline-grid;place-items:center;border-radius:50%;background:#9d5d23;color:white;font-size:.9375rem;font-weight:800;flex:none}
 .ticket-status{color:#4f5056;border-radius:8px;padding:.5rem .7rem;background:#fffaf1}.ticket-status span{margin-right:.3rem;font-weight:800}.ticket-status.eligible{color:#216248;background:#e9f7eb}
+.consent-status-list{list-style:none;padding:0;margin:10px 0 0}.consent-status-list li{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 0;border-bottom:1px solid #e0e7ed}.consent-status-list li:last-child{border-bottom:0}.consent-status-list p{margin:2px 0 0}.consent-status-list .btn{min-height:36px;padding:5px 10px}
 .ticket-notes{margin:.68rem 0 0;color:#62584d;font-size:.9375rem;line-height:1.57;padding-inline-start:1.17rem}
 .prize-strip{display:flex;align-items:center;gap:.72rem;background:#fff6ea;border:1px solid #f1d9b5;border-radius:11px;padding:.4rem .75rem;margin:0 0 .85rem;text-align:left;color:#6b3e12;font-size:1rem;font-weight:700}
 .mini-gift{display:grid;place-items:center;position:relative;border-radius:50%;width:56px;height:56px;flex:none;overflow:hidden;background:#ffedd2;isolation:isolate}
@@ -362,7 +363,7 @@ const submissionId=draftRead()?.submissionId||uuid();
 writeStore(key,id);
 const state={view:'loading',cursor:0,answers:{},other:{},profile:{},contact:{},sponsorAnswers:{},sponsorOther:{},sponsor:null,
   error:'',duplicateResponse:false,busy:false,group:'all',overview:null,config:null,result:null,sharedUrl:'',status:'pending',commonConsent:{collect:false,marketing:false},sponsorConsent:{},sponsorContact:{},editContact:false,
-  recoveryAvailable:false,recovered:false,recoveryEmail:'',recoveryNote:''};
+  recoveryAvailable:false,recovered:false,recoveryEmail:'',recoveryNote:'',consentRequestId:''};
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const set=(object,key,value)=>Object.defineProperty(object,key,{value,enumerable:true,writable:true,configurable:true});
 const join=(values,divider='')=>values.join(divider);
@@ -386,7 +387,7 @@ let reviewingCommon=false;
 function screenRoute(view){
   if(['common','profile'].includes(view))return '/survey';
   if(['result','sponsors'].includes(view))return '/'+view;
-  if(view==='recovery')return '/result';
+  if(view==='recovery'||view==='consentEdit')return '/result';
   if(state.sponsor&&['sponsorIntro','sponsor','sponsorConsent','sponsorDone'].includes(view))
     return '/sponsor/'+state.sponsor.id+(view==='sponsorDone'?'/done':'');
   return '';
@@ -620,17 +621,17 @@ function sponsorCards(sponsors){
     return '<article class="sponsor-card'+(done?' completed':'')+'"><div class="sponsor-logo">'+sponsorLogo(s)+'</div><div class="sponsor-content">'
       +'<h3>'+esc(s.tag)+'</h3>'+(s.shortIntro&&s.shortIntro!==s.tag?'<p>'+esc(s.shortIntro)+'</p>':'')
       +(relevant?'<span class="interest">내 관심 분야</span>':'')+'<small>'+s.questions.length+'문항, 약 1분</small>'
-      +'<div class="sponsor-actions">'+(done?'<span class="done-tag">참여 완료</span>':b('sponsor-open',(s.id==='airquay'?'상포테크놀로지':s.name)+' 설문 참여하기',false,state.result.status!=='open','data-sponsor="'+esc(s.id)+'"'))+'</div></div></article>';
+      +'<div class="sponsor-actions">'+(done?'<span class="done-tag">참여 완료</span>'+editConsentButton(s.id):b('sponsor-open',(s.id==='airquay'?'상포테크놀로지':s.name)+' 설문 참여하기',false,state.result.status!=='open','data-sponsor="'+esc(s.id)+'"'))+'</div></div></article>';
   }));
 }
 function lottery(){
   const r=state.result;
   const canEnter=r.consent.delivery==='yes'
     && ((r.currentSettings||r.config.settings).excludeVendors!=='yes'||!['it_vendor','it_dist'].includes(r.mine.profile.industry));
-  const entries=canEnter?r.completed.filter(id=>r.consent.shares?.[id]==='yes').length:0;
+  const entries=r.consent.entries??(canEnter?r.completed.filter(id=>r.consent.shares?.[id]==='yes').length:0);
   const eligible=entries>0;
   const caption=eligible?'추첨 대상에 포함되었습니다(응모권 '+entries+'장).':r.completed.length?
-    '개인정보 제공이나 경품 발송 위탁에 동의하지 않아 아직 추첨 대상이 아닙니다. 다른 스폰서 설문을 제출할 때 동의하시면 추첨 대상에 포함됩니다.':
+    '아직 추첨 대상이 아닙니다. 스폰서별 개인정보 제공과 경품 발송 위탁 동의 상태를 확인해 주세요.':
     '스폰서 설문에 참여하면 추첨 대상에 포함됩니다.';
   return {eligible,entries,caption};
 }
@@ -655,6 +656,17 @@ function resultSponsorCard(){
 function ticketStatus(status){
   return '<p class="ticket-status'+(status.eligible?' eligible':'')+'" role="status"><span aria-hidden="true">'
     +(status.eligible?'✓':'ⓘ')+'</span>'+esc(status.caption)+'</p>';
+}
+function editConsentButton(id){
+  return state.result.status==='open'?b('edit-sponsor-consent','동의 변경',true,state.busy,'data-sponsor="'+esc(id)+'"'):'';
+}
+function resultConsentStatus(){
+  const {config,completed,consent}=state.result;
+  const label=value=>value==='yes'?'동의':value==='no'?'미동의':'기록 없음';
+  return '<section class="panel result-section" aria-labelledby="consent-status-heading"><h3 id="consent-status-heading">스폰서별 동의 및 응모권</h3>'
+    +ticketStatus(lottery())+'<ul class="consent-status-list">'+join(config.sponsors.filter(s=>completed.includes(s.id)).map(s=>
+      '<li><div><strong>'+esc(s.name)+'</strong><p>제3자 제공 '+label(consent.shares?.[s.id])+' / 경품 발송 위탁 '
+      +label(consent.deliveryBySponsor?.[s.id])+'</p></div>'+editConsentButton(s.id)+'</li>'))+'</ul></section>';
 }
 function giftCard(){
   const p=prizeDetails(), status=lottery(), n=num(p.count);
@@ -749,7 +761,7 @@ function resultPage(){
       +'<span class="mini-gift" aria-hidden="true"><img src="'+giftImage+'" alt="" width="34" height="34"></span>'
       +'스폰서 설문 참여하고 경품 받기</button></div>':'')+'</section><section class="map-panel result-map"><h3>AI 활용과 보안 대비, 다른 회사와 비교하면?</h3><div class="chips" aria-label="비교 대상">'
     +join(mapTabs.map(([v,t])=>chip('data-group',v,t,state.group===v)))+'</div><div id="compare-map">'+map(stats,score,state.group)+'</div></section></div>'
-    +(r.completed.length?'<div class="result-section">'+ticketStatus(lottery())+'</div>':'')
+    +(r.completed.length?resultConsentStatus():'')
     +'<div class="metric-grid result-section"><section class="panel"><h3>직원 한 명당 IT 예산(추정)</h3>'
     +(Number.isFinite(stats.budget.mine)?'<span class="metric">'+num(stats.budget.mine)+'만원</span><p>'+peerNote(stats.budget.peer,'만원')+'</p>'
       :'<p>예산을 “잘 모르겠음”으로 답해 비교에서 제외했습니다</p>')+'</section>'
@@ -806,25 +818,27 @@ function sponsorDone(){
   const detail=remaining?current+remainingCopy+' 남은 설문은 '+remaining+'개입니다.':eligible?current+'당첨되신 분께는 2027년 1월 중 개별로 연락드립니다.':'';
   return '<div class="narrow">'+prizeStrip(status)+'<section class="step-card"><h2 tabindex="-1">'+esc(remaining?s.name+' 설문 참여가 완료되었습니다.':'모든 스폰서 설문에 참여해 주셔서 감사합니다')+'</h2>'
     +(detail?'<p class="intro-small">'+esc(detail)+'</p>':'')
-    +'<div class="actions">'+(remaining?b('sponsors','다른 스폰서 설문 보러 가기'):'')+b('results','내 결과 다시 보기',Boolean(remaining))+'</div></section>'+ambassadorCard()+'</div>';
+    +'<div class="actions">'+(remaining?b('sponsors','다른 스폰서 설문 보러 가기'):'')+b('results','내 결과 다시 보기',Boolean(remaining))+editConsentButton(s.id)+'</div></section>'+ambassadorCard()+'</div>';
 }
 function consentRadios(name){
   return '<div class="radio-choices">'+join([['yes','예'],['no','아니요']].map(([code,label])=>'<label><input type="radio" name="'+name
     +'" data-sponsor-consent="'+name+'" value="'+code+'" '+(state.sponsorConsent[name]===code?'checked':'')+'><span>'+label+'</span></label>'))+'</div>';
 }
+function sponsorConsentSelected(){
+  return ['delivery','share'].every(key=>['yes','no'].includes(state.sponsorConsent[key]));
+}
 function sponsorConsentReady(){
-  return ['delivery','share'].every(key=>['yes','no'].includes(state.sponsorConsent[key]))&&contactReady(state.sponsorContact);
+  return sponsorConsentSelected()&&contactReady(state.sponsorContact);
 }
 function sponsorConsentView(){
-  const s=state.sponsor,c=state.sponsorContact;
+  const s=state.sponsor,c=state.sponsorContact,editing=state.view==='consentEdit';
   const retention=s.retention||state.result.config.settings.retention||'제공받은 날로부터 1년 또는 동의를 철회할 때까지(먼저 도래하는 시점에 파기)';
   return '<div class="narrow"><section class="step-card"><p class="q-meta">'+esc(s.name)+'</p><h2 tabindex="-1">개인정보 제공 동의</h2>'
-    +'<p class="intro-small">연락처는 처음에 입력하신 정보를 사용합니다.</p><div class="contact-summary">'
+    +(editing?'<p class="intro-small">이 스폰서 설문에 대한 동의 여부를 변경할 수 있습니다.</p>':'<p class="intro-small">연락처는 처음에 입력하신 정보를 사용합니다.</p><div class="contact-summary">'
     +(state.editContact?contactFields(c,'data-sponsor-contact'):'<dl>'+join([['회사명','company'],['성명','name'],['이메일','email'],['휴대폰 번호','mobile']]
       .map(([label,key])=>'<div><dt>'+label+'</dt><dd>'+esc(c[key])+'</dd></div>'))+'</dl>')
-    +'<button type="button" class="text-btn" data-act="edit-contact">'+(state.editContact?'연락처 확인':'수정')+'</button></div>'
+    +'<button type="button" class="text-btn" data-act="edit-contact">'+(state.editContact?'연락처 확인':'수정')+'</button></div>')
     +'<fieldset class="consent-item"><legend>개인정보 처리 위탁 동의(선택)</legend>'
-    +(state.result.consent.delivery?'<p class="policy-summary">이전 스폰서 설문에서 고른 답입니다. 필요하면 바꿀 수 있습니다.</p>':'')
     +policyList(['수탁자: (주)쉐어드커뮤니케이션','수집 및 이용 목적: 기프티콘 및 경품 발송','수집 항목: 휴대폰 번호, 이메일 주소',
       '휴대폰 번호는 기프티콘 발송에 활용하며, 이메일 주소는 경품 당첨자의 경품 발송 주소를 확인하는 데 사용합니다.',
       '보유 및 이용 기간: 경품 발송 완료 후 1개월 이내 파기','동의를 거부할 권리가 있습니다. 동의하지 않으시면 경품 추첨 대상에서 제외됩니다.'])
@@ -835,13 +849,15 @@ function sponsorConsentView(){
       '이용 목적: 뉴스레터, 행사와 세미나, 제품정보, 특별판매, 교육 관련 정보 등 이메일 및 전화 안내, 그 밖의 새로운 서비스 안내 및 마케팅 활동',
       '제공 항목: 회사명, 성명, 부서, 직급, 이메일, 휴대폰 번호, 전화번호, 업무 분야','보유 및 이용 기간: '+retention,
       '동의를 거부할 권리가 있습니다. 거부하시면 '+s.name+'의 관련 정보와 혜택을 받으실 수 없습니다. 이 경우 이 설문은 경품 추첨 대상 조건으로 인정되지 않습니다.'])
-    +consentRadios('share')+'</fieldset>'+err()+'<div class="step-actions">'+b('back-sponsor-question','이전',true,state.busy)
-    +b('send-sponsor',state.busy?'저장 중…':'제출하기',false,state.busy||!sponsorConsentReady())+'</div></section></div>';
+    +consentRadios('share')+'</fieldset>'+err()+'<div class="step-actions">'+(editing
+      ?b('results','취소',true,state.busy)+b('save-sponsor-consent',state.busy?'저장 중…':'동의 변경 저장',false,state.busy||!sponsorConsentSelected())
+      :b('back-sponsor-question','이전',true,state.busy)+b('send-sponsor',state.busy?'저장 중…':'제출하기',false,state.busy||!sponsorConsentReady()))
+    +'</div></section></div>';
 }
 function render(){
   const view={
     home,common:()=>viewQuestion(false),profile:profileView,result:resultPage,sponsors:sponsorPanel,sponsorIntro,sponsor:()=>viewQuestion(true),sponsorConsent:sponsorConsentView,sponsorDone,
-    recovery:recoveryView,
+    recovery:recoveryView,consentEdit:sponsorConsentView,
     loading:()=>'<div class="narrow"><p role="status">설문을 불러오는 중입니다.</p></div>',
     unavailable:()=>'<div class="narrow">'+err()+b('retry','다시 불러오기')+'</div>'
   };
@@ -862,6 +878,7 @@ function soloUpdate(){
   const intake=app.querySelector('[data-intake-form][data-show-errors]');
   if(intake)updateIntakeErrors(intake,intakeIssues());
   if(state.view==='sponsorConsent')app.querySelector('[data-act=send-sponsor]').disabled=!sponsorConsentReady()||state.busy;
+  if(state.view==='consentEdit')app.querySelector('[data-act=save-sponsor-consent]').disabled=!sponsorConsentSelected()||state.busy;
 }
 function next(){
   if(state.busy)return;
@@ -891,7 +908,7 @@ async function enterSponsorConsent(){
   try{
     const data=await rpc('getSponsorContact',id);
     state.sponsorContact=data.contact;state.editContact=false;
-    state.sponsorConsent={delivery:data.delivery,share:''};
+    state.sponsorConsent={delivery:'',share:''};
     state.busy=false;go('sponsorConsent',Math.max(0,sponsorPath().length-1));
   }catch(e){state.error=e.message;state.busy=false;render();}
 }
@@ -906,6 +923,25 @@ async function sendSponsor(){
     state.sponsorContact={};state.sponsorConsent={};state.editContact=false;
     writeStore(sponsorDraftKey,'null');state.busy=false;go('sponsorDone');
   }catch(e){state.error=e.message;state.busy=false;render();}
+}
+function editSponsorConsent(sponsorId){
+  const r=state.result,sponsor=r.config.sponsors.find(item=>item.id===sponsorId);
+  if(!sponsor||r.status!=='open'||!r.completed.includes(sponsorId))return;
+  state.sponsor=sponsor;
+  state.sponsorConsent={delivery:r.consent.deliveryBySponsor?.[sponsorId]||'',share:r.consent.shares?.[sponsorId]||''};
+  state.consentRequestId=uuid();
+  go('consentEdit');
+}
+async function saveSponsorConsent(){
+  if(!sponsorConsentSelected())return;
+  const payload={sponsor:state.sponsor.id,requestId:state.consentRequestId,consent:{
+    consent_delivery:state.sponsorConsent.delivery,consent_share:state.sponsorConsent.share
+  }};
+  state.error='';state.busy=true;render();
+  try{
+    const out=state.recovered?await recoveryRpc({action:'updateSponsorConsent',...payload}):await rpc('updateSponsorConsent',{id,...payload});
+    state.result=out.result;state.sponsorConsent={};state.busy=false;go('result');
+  }catch(error){state.error=error.message;state.busy=false;render();}
 }
 function focusInvalid(area,control){
   (control||area).scrollIntoView({block:'center'});
@@ -1084,6 +1120,8 @@ const actions={
     state.sponsorAnswers={};state.sponsorOther={};go('sponsorIntro');
   },
   'send-sponsor':sendSponsor,
+  'edit-sponsor-consent':button=>editSponsorConsent(button.dataset.sponsor),
+  'save-sponsor-consent':saveSponsorConsent,
   'back-sponsor-question':()=>go('sponsor',Math.max(0,sponsorPath().length-1)),
   'open-recovery':()=>{recoveryToken=null;state.recoveryNote='';go('recovery');},
   'recover-duplicate':()=>{state.recoveryEmail=state.contact.email;actions['open-recovery']();},
@@ -1185,7 +1223,10 @@ app.addEventListener('input',event=>{
 app.addEventListener('change',event=>{
   const {commonConsent,sponsorConsent}=event.target.dataset;
   if(commonConsent)state.commonConsent[commonConsent]=event.target.checked;
-  if(sponsorConsent)state.sponsorConsent[sponsorConsent]=event.target.value;
+  if(sponsorConsent){
+    state.sponsorConsent[sponsorConsent]=event.target.value;
+    if(state.view==='consentEdit')state.consentRequestId=uuid();
+  }
   if(commonConsent||sponsorConsent)soloUpdate();
 });
 analysisDialog.addEventListener('cancel',event=>event.preventDefault());

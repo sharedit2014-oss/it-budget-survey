@@ -61,9 +61,14 @@ export default async function handler(req,res){
       res.setHeader('Set-Cookie',verified.cookie);
       return res.status(200).json({ok:true,result:verified.result});
     }
+    if(body?.action==='updateSponsorConsent'){
+      const updated=await recovery.updateSponsorConsent(req.headers.cookie,body);
+      if(!updated)return res.status(401).json({ok:false,message:'설문 결과 확인을 위해 다시 인증해 주세요.'});
+      return res.status(200).json({ok:true,result:updated.result});
+    }
     return res.status(400).json({ok:false});
   }catch(error){
-    if(error instanceof UserError)return res.status(error.status).json({ok:false,message:'확인할 수 있는 설문 결과가 없습니다.'});
+    if(error instanceof UserError)return res.status(error.status).json({ok:false,message:error.message});
     console.error('Survey result recovery failed',error.name,error.status||'');
     return res.status(503).json({ok:false,message:'지금은 결과를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.'});
   }

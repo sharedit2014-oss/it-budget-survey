@@ -67,6 +67,12 @@ export function createRecovery({store,survey,config,send,now=Date.now,randomToke
     async result(header){
       const session=readSession(header);
       return session?confirmedResult(session.id,session.emailKey):null;
+    },
+    async updateSponsorConsent(header,data){
+      const session=readSession(header);
+      if(!session)return null;
+      return survey.updateRecoveredSponsorConsent(session.id,data,
+        email=>sign('email',normalizeEmail(email))===session.emailKey);
     }
   };
 }

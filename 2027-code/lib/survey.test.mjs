@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createSurvey,prizeEntries } from './survey.mjs';
 import { makeAppend } from './google.mjs';
+import { surveyCsv } from './admin-report.mjs';
 import { drawWeighted,sponsorBranch,summarize } from './engine.mjs';
 
 const page=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
@@ -23,7 +24,7 @@ function memory(){
         responseIds.add(claim.id);
       }
       writes++;
-      assert.equal(makeAppend(items).requests.length,2);
+      assert.equal(makeAppend(items).requests.length,items[0][1][1].startsWith('sponsor-consent/')?1:2);
       for(const [key,row] of items)rows[key].push(row);
     }};
 }
@@ -66,6 +67,52 @@ test('two server instances accept only one concurrent submission for the same pa
   assert.equal(results.find(result=>result.status==='rejected').reason.code,'duplicate_response');
   assert.equal(store.rows.common.length,1);
   assert.equal(store.rows.contacts.length,1);
+});
+
+test('sponsor consent updates preserve each sponsor answer and count a ticket only when both choices are yes',async()=>{
+  const store=memory(), api=createSurvey(store), form=submit(562);
+  await api.submitSurvey([form]);
+  const dr=cfg.sponsors.find(s=>s.id==='digitalrealty');
+  const nx=cfg.sponsors.find(s=>s.id==='nutanix');
+  const payload=(s,answers,share,delivery)=>({id:form.id,revision:cfg.revision,sponsor:s.id,answers,
+    consent:{consent_share:share,consent_delivery:delivery}});
+  const drData=payload(dr,answer(dr.questions,{dr_ai_stage:'none',dr_expand_when:'none'}),'no','yes');
+  const nxData=payload(nx,answer(nx.questions),'yes','yes');
+  await api.submitSponsor([drData]);
+  await api.submitSponsor([nxData]);
+  const [native,other]=store.rows.sponsor;
+  // Historic sponsor JSON lacks delivery. It is retrieved from the matching contact event.
+  for(const row of [native,other]){
+    const {consent_delivery,...legacy}=JSON.parse(row[3]);
+    row[3]=JSON.stringify(legacy);
+  }
+  const before=(await api.exportData()).sponsor.values().next().value.get(dr.id);
+  const resumed=await api.submitSponsor([{...drData,answers:{},consent:{consent_share:'yes',consent_delivery:'yes'}}]);
+  assert.equal(resumed.result.consent.entries,2);
+  const request={id:form.id,sponsor:nx.id,requestId:randomUUID(),consent:{consent_share:'yes',consent_delivery:'no'}};
+  const updated=await api.updateSponsorConsent([request]);
+  assert.deepEqual(updated.result.consent.shares,{digitalrealty:'yes',nutanix:'yes'});
+  assert.deepEqual(updated.result.consent.deliveryBySponsor,{digitalrealty:'yes',nutanix:'no'});
+  assert.equal(updated.result.consent.entries,1);
+  await api.updateSponsorConsent([request]);
+  const live=await api.exportData();
+  const records=live.sponsor.values().next().value;
+  assert.equal(store.rows.sponsor.length,4);
+  assert.equal(records.size,2);
+  assert.equal(records.get(dr.id).at,before.at);
+  assert.deepEqual(records.get(dr.id).record.answers,before.record.answers);
+  assert.equal(prizeEntries(live)[0][5],1);
+  const [header,record]=surveyCsv(live,'csv-fixture').trimStart().split('\r\n').map(line=>line.slice(1,-1).split('","'));
+  const cell=(label)=>record[header.indexOf(label)];
+  assert.equal(cell('스폰서 응모권 수'),'1');
+  assert.equal(cell('['+nx.name+'] 개인정보 제3자 제공 동의'),'동의');
+  assert.equal(cell('['+nx.name+'] 경품 발송 위탁 동의'),'미동의');
+  assert.match(cell('['+nx.name+'] 동의 변경일시 (한국시간)'),/^\d{4}-\d{2}-\d{2}/);
+  assert.equal(cell('['+dr.name+'] 경품 발송 위탁 동의'),'동의');
+
+  const id=live.common.keys().next().value;
+  await assert.rejects(api.updateRecoveredSponsorConsent(id,request,()=>false),{status:401});
+  await assert.rejects(api.updateSponsorConsent([{...request,sponsor:'tocsg'}]),{status:404});
 });
 
 test('525 responses and 80 sponsored responses, each submission uses one atomic Sheets batch',async()=>{

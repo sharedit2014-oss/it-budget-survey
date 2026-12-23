@@ -1,7 +1,7 @@
 import { createSurvey,UserError } from '../lib/survey.mjs';
 import { googleStore } from '../lib/google.mjs';
 const survey=createSurvey(googleStore);
-const available=['loadSurvey','getResults','getSponsorContact','submitSurvey','submitSponsor'];
+const available=['loadSurvey','getResults','getSponsorContact','submitSurvey','submitSponsor','updateSponsorConsent'];
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store, max-age=0');
   if(req.method!=='POST')return res.status(405).json({ok:false,message:'지원하지 않는 요청입니다.'});

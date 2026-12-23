@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { normalizeEmail } from './recovery.mjs';
+import { sponsorTicketCount } from './survey.mjs';
 
 function commonEntries(data) {
   return [...data.common].filter(([id,event]) => data.contact.get(id)?.consent_collect === 'yes'
@@ -38,8 +39,7 @@ const identityColumns=[
 ];
 const consentColumns=[
   ['consent_collect','개인정보 수집 및 이용 동의'],
-  ['consent_marketing','뉴스레터 및 행사 안내 수신 동의'],
-  ['consent_delivery','경품 발송 위탁 동의']
+  ['consent_marketing','뉴스레터 및 행사 안내 수신 동의']
 ];
 const consentLabel=value=>value==='yes'?'동의':value==='no'?'미동의':'';
 const scoreColumns=[
@@ -115,10 +115,14 @@ export function surveyCsv(data,secret){
   });
   const header=[
     '응답 ID','공통 설문 제출일시 (한국시간)','공통 문항 버전',
+    '스폰서 응모권 수',
+    ...sponsors.flatMap(({name})=>[
+      '['+name+'] 개인정보 제3자 제공 동의','['+name+'] 경품 발송 위탁 동의','['+name+'] 동의 변경일시 (한국시간)'
+    ]),
     ...commonColumns.map(column=>column.title),
     ...scoreColumns.map(([,label])=>label),
     ...sponsors.flatMap(({name,columns})=>[
-      '['+name+'] 참여 상태','['+name+'] 제출일시 (한국시간)','['+name+'] 문항 버전','['+name+'] 개인정보 제3자 제공 동의',
+      '['+name+'] 참여 상태','['+name+'] 제출일시 (한국시간)','['+name+'] 문항 버전',
       ...columns.map(column=>'['+name+'] '+column.title)
     ]),
     ...profileColumns.map(column=>column.title),
@@ -131,16 +135,22 @@ export function surveyCsv(data,secret){
     const record=event.record;
     const config=data.configs.get(record.revision)||data.latest;
     const contact=data.contact.get(id);
+    const submissions=data.sponsor.get(id);
     const exportId=createHmac('sha256',secret).update('survey-report:'+id).digest('hex');
     const cells=[
       exportId,localTime(event.at),record.revision,
+      sponsorTicketCount(record,submissions,data.latest.settings),
+      ...sponsors.flatMap(({id:sponsorId})=>{
+        const saved=submissions?.get(sponsorId)?.record;
+        return [consentLabel(saved?.consent_share),consentLabel(saved?.consent_delivery),localTime(saved?.consent_updated_at)];
+      }),
       ...answerCells(commonColumns,config.common,record.answers,record.other),
       ...scoreColumns.map(([key])=>record.scores?.[key]),
       ...sponsors.flatMap(({id:sponsorId,columns})=>{
-        const submission=data.sponsor.get(id)?.get(sponsorId);
+        const submission=submissions?.get(sponsorId);
         const answer=submission?.record;
         const sponsorConfig=(data.configs.get(answer?.revision)||config).sponsors.find(s=>s.id===sponsorId);
-        return [submission?'완료':'미참여',localTime(submission?.at),answer?.revision,consentLabel(answer?.consent_share),
+        return [submission?'완료':'미참여',localTime(submission?.at),answer?.revision,
           ...answerCells(columns,sponsorConfig?.questions||[],answer?.answers,answer?.other)];
       }),
       ...answerCells(profileColumns,config.profile,record.profile,{}),

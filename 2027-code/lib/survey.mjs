@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash,randomUUID } from 'node:crypto';
 import { validateQuestions,indexes,profileCut,classify,summarize,canCompare,normalizedMobile,publicSponsorCopy } from './engine.mjs';
 import { configRange,valuesRange } from './google.mjs';
 import { normalizeEmail } from './recovery.mjs';
@@ -54,8 +54,15 @@ function parseEvent(row){
   if(!row?.[3])return null;
   return {id:row[0],request:row[1],at:row[2],record:JSON.parse(row[3])};
 }
+export function sponsorTicketEligible(record){
+  return record?.consent_share==='yes'&&record.consent_delivery==='yes';
+}
+export function sponsorTicketCount(common,sponsors,settings){
+  if(settings.excludeVendors==='yes'&&!canCompare(common))return 0;
+  return [...(sponsors?.values()||[])].filter(event=>sponsorTicketEligible(event.record)).length;
+}
 function assemble(data){
-  const common=new Map(), sponsor=new Map(), contact=new Map(), seen=new Set();
+  const common=new Map(), sponsor=new Map(), contact=new Map(), seen=new Set(), consentRequests=new Set();
   for(const row of data.common){
     const event=parseEvent(row);
     if(!event||seen.has(event.request))continue;
@@ -70,16 +77,24 @@ function assemble(data){
     const event=parseEvent(row);
     if(!event||!common.has(event.id))continue;
     const key=event.id+'/'+event.record.sponsor;
+    if(event.record.kind==='consent'){
+      const original=sponsor.get(key);
+      if(!original||consentRequests.has(event.request)||!affirmative(event.record.consent_share)||!affirmative(event.record.consent_delivery))continue;
+      consentRequests.add(event.request);
+      Object.assign(original.record,{consent_share:event.record.consent_share,consent_delivery:event.record.consent_delivery,consent_updated_at:event.at});
+      continue;
+    }
     if(sponsor.has(key))continue;
     sponsor.set(key,event);
     seen.add(event.request);
   }
-  const doneContacts=new Set(), registeredParticipants=new Set();
+  const doneContacts=new Set(), registeredParticipants=new Set(), deliveryByRequest=new Map();
   for(const row of data.contacts){
     const event=parseEvent(row);
     if(!event||!seen.has(event.request)||doneContacts.has(event.request))continue;
     const older=contact.get(event.id)||{};
     contact.set(event.id,{...older,...event.record});
+    if(affirmative(event.record.consent_delivery))deliveryByRequest.set(event.request,event.record.consent_delivery);
     if(commonRequests.has(event.request)&&event.record.consent_collect==='yes'){
       const key=participantKey(event.record);
       if(key)registeredParticipants.add(key);
@@ -88,10 +103,11 @@ function assemble(data){
   }
   const byId=new Map();
   for(const event of sponsor.values()){
+    event.record.consent_delivery??=deliveryByRequest.get(event.request);
     if(!byId.has(event.id))byId.set(event.id,new Map());
     byId.get(event.id).set(event.record.sponsor,event);
   }
-  return {common,contact,sponsor:byId,registeredParticipants};
+  return {common,contact,sponsor:byId,registeredParticipants,consentRequests};
 }
 const sponsorCopy={
   "nutanix": {
@@ -172,22 +188,46 @@ export function createSurvey(store,fallback){
     const latestAirquay=configSet.latest.sponsors.find(item=>item.id==='airquay'&&item.questions.some(q=>q.id==='aq_hci_platform'));
     const resultConfig=latestAirquay?{...config,sponsors:config.sponsors.map(sponsor=>
       sponsor.id==='airquay'?{...latestAirquay,revision:configSet.latest.revision}:sponsor)}:config;
-    const shares=Object.fromEntries([...(configSet.sponsor.get(id)||new Map())]
-      .map(([sponsor,event])=>[sponsor,event.record.consent_share]));
+    const sponsors=configSet.sponsor.get(id);
+    const shares=Object.fromEntries([...(sponsors||[])].map(([sponsor,event])=>[sponsor,event.record.consent_share]));
+    const deliveryBySponsor=Object.fromEntries([...(sponsors||[])].map(([sponsor,event])=>[sponsor,event.record.consent_delivery||'']));
     const {answers,profile,scores,revision}=response;
     return {config:resultConfig,mine:{answers,profile,scores,revision},completed:Object.keys(shares),
-      consent:{delivery:contact.consent_delivery||'',shares},currentSettings:configSet.latest.settings,status:dates(configSet.latest),
+      consent:{delivery:contact.consent_delivery||'',shares,deliveryBySponsor,entries:sponsorTicketCount(response,sponsors,configSet.latest.settings)},
+      currentSettings:configSet.latest.settings,status:dates(configSet.latest),
       stats:summarize(config,peerRows(configSet,config),{id,answers,profile,scores})};
   }
-  async function owner(id){
-    let configSet=await load();
-    if(!configSet.common.has(id))configSet=await load(true);
+  async function owner(id,fresh=false){
+    let configSet=await load(fresh);
+    if(!fresh&&!configSet.common.has(id))configSet=await load(true);
     const result=snapshot(configSet,id);
     if(!result)throw new UserError('먼저 공통 설문을 제출해 주세요.',404);
     return {configSet,result};
   }
   function event(id,request,value){
     return [id,request,new Date().toISOString(),JSON.stringify(value)];
+  }
+  function checkedSponsorConsent(consent){
+    if(!affirmative(consent?.consent_share)||!affirmative(consent?.consent_delivery))
+      throw new UserError('두 항목의 동의 여부를 선택해 주세요.');
+    return {consent_share:consent.consent_share,consent_delivery:consent.consent_delivery};
+  }
+  async function saveSponsorConsent(id,data,allowEmail){
+    const configSet=await load(true);
+    const contact=configSet.contact.get(id);
+    const result=snapshot(configSet,id);
+    if(!result||(allowEmail&&!allowEmail(contact.email)))throw new UserError('설문 결과 확인을 위해 다시 인증해 주세요.',401);
+    ensureOpen(configSet.latest);
+    const submission=configSet.sponsor.get(id)?.get(data?.sponsor);
+    if(!submission)throw new UserError('먼저 해당 스폰서 설문을 제출해 주세요.',404);
+    const consent=checkedSponsorConsent(data.consent);
+    const request='sponsor-consent/'+id+'/'+data.sponsor+'/'+(uuid.test(data.requestId||'')?data.requestId:randomUUID());
+    if(configSet.consentRequests.has(request)||
+      (submission.record.consent_share===consent.consent_share&&submission.record.consent_delivery===consent.consent_delivery))return {result};
+    const items=[['sponsor',event(id,request,{kind:'consent',sponsor:data.sponsor,...consent})]];
+    await store.append(items);
+    attach(configSet,items);
+    return {result:snapshot(configSet,id)};
   }
   return {
     async loadSurvey([raw,draft]) {
@@ -214,6 +254,12 @@ export function createSurvey(store,fallback){
     async recoverResult(id) {
       const {configSet,result}=await owner(id);
       return {result,email:configSet.contact.get(id).email};
+    },
+    async updateSponsorConsent([data]) {
+      return saveSponsorConsent(hash(data?.id),data);
+    },
+    async updateRecoveredSponsorConsent(id,data,allowEmail) {
+      return saveSponsorConsent(id,data,allowEmail);
     },
     async getSponsorContact([raw]) {
       const id=hash(raw);
@@ -252,7 +298,7 @@ export function createSurvey(store,fallback){
       return {result:snapshot(configSet,id)};
     },
     async submitSponsor([data]) {
-      const id=hash(data?.id),{configSet,result}=await owner(id);ensureOpen(configSet.latest);
+      const id=hash(data?.id),{configSet,result}=await owner(id,true);ensureOpen(configSet.latest);
       if(result.mine.revision!==data.revision)throw new UserError('공통 결과를 다시 열어 주세요.',409);
       const activeSponsor=result.config.sponsors.find(item=>item.id===data.sponsor);
       if(!activeSponsor)throw new UserError('스폰서 설문을 확인해 주세요.');
@@ -261,14 +307,13 @@ export function createSurvey(store,fallback){
       const sponsorRevision=data.sponsorRevision||data.revision;
       const sponsor=configSet.configs.get(sponsorRevision)?.sponsors.find(item=>item.id===data.sponsor);
       if(!sponsor)throw new UserError('스폰서 설문을 확인해 주세요.');
-      if(result.completed.includes(sponsor.id))return {result};
-      const consent=data.consent;
-      if(!affirmative(consent?.consent_share)||!affirmative(consent?.consent_delivery))throw new UserError('두 항목의 동의 여부를 선택해 주세요.');
+      if(result.completed.includes(sponsor.id))return saveSponsorConsent(id,data);
+      const consent=checkedSponsorConsent(data.consent);
       const answer=questionAnswers(sponsor.questions,data.answers,data.other,result.mine.answers);
       const contacts=data.contact?cleanContact(data.contact):{};
       const request='sponsor/'+id+'/'+sponsor.id;
       const items=[
-        ['sponsor',event(id,request,{...answer,sponsor:sponsor.id,revision:sponsorRevision,consent_share:consent.consent_share})],
+        ['sponsor',event(id,request,{...answer,sponsor:sponsor.id,revision:sponsorRevision,...consent})],
         ['contacts',event(id,request,{...contacts,consent_delivery:consent.consent_delivery})]
       ];
       await store.append(items);
@@ -282,10 +327,8 @@ export function prizeEntries(data){
   const entries=new Map();
   for(const [id,contact] of data.contact){
     const response=data.common.get(id)?.record;
-    if(!response||contact.consent_collect!=='yes'||contact.consent_delivery!=='yes')continue;
-    if(data.latest.settings.excludeVendors==='yes'&&!canCompare(response))continue;
-    const events=[...(data.sponsor.get(id)?.values()||[])];
-    const weight=events.filter(x=>x.record.consent_share==='yes').length;
+    if(!response||contact.consent_collect!=='yes')continue;
+    const weight=sponsorTicketCount(response,data.sponsor.get(id),data.latest.settings);
     const mobile=normalizedMobile(contact.mobile);
     if(weight&&mobile&&weight>(entries.get(mobile)?.[5]||0))entries.set(mobile,[id,contact.name,contact.email,contact.mobile,contact.company,weight]);
   }
