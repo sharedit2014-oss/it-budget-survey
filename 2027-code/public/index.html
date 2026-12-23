@@ -652,6 +652,10 @@ function resultSponsorCard(){
     +'<p>참여 후 필요한 동의를 완료하면 추첨으로 <strong>'+num(p.count)+'명</strong>에게 '+esc(p.product)+' 기프티콘을 드립니다.</p></div></div>'
     +b('sponsors','스폰서 설문 참여하기',false,false,'id="sponsor-next"')+'</section>';
 }
+function ticketStatus(status){
+  return '<p class="ticket-status'+(status.eligible?' eligible':'')+'" role="status"><span aria-hidden="true">'
+    +(status.eligible?'✓':'ⓘ')+'</span>'+esc(status.caption)+'</p>';
+}
 function giftCard(){
   const p=prizeDetails(), status=lottery(), n=num(p.count);
   return '<section class="gift-ticket" aria-labelledby="prize-heading"><div class="ticket-body">'
@@ -665,8 +669,7 @@ function giftCard(){
     +'<div class="ticket-details"><ol class="ticket-steps"><li><span aria-hidden="true">1</span>스폰서 설문에 참여</li>'
     +'<li><span aria-hidden="true">2</span>제출할 때 개인정보 제공과 경품 발송에 동의</li>'
     +'<li><span aria-hidden="true">3</span>추첨 후 당첨자께 개별 연락</li></ol>'
-    +'<p class="ticket-status'+(status.eligible?' eligible':'')+'"><span aria-hidden="true">'+(status.eligible?'✓':'ⓘ')+'</span>'
-    +esc(status.caption)+'</p><ul class="ticket-notes"><li>스폰서 설문을 많이 완료할수록 당첨 확률이 높아집니다. 필요한 동의를 완료한 스폰서 설문 1건당 응모권 1장이 추가되며, 당첨은 1인 1회입니다.</li>'
+    +ticketStatus(status)+'<ul class="ticket-notes"><li>스폰서 설문을 많이 완료할수록 당첨 확률이 높아집니다. 필요한 동의를 완료한 스폰서 설문 1건당 응모권 1장이 추가되며, 당첨은 1인 1회입니다.</li>'
     +'<li>당첨되신 분께는 2027년 1월 중 처음 입력하신 휴대폰 번호로 기프티콘을 보내드립니다.</li>'
     +'<li>상품 이미지는 실제와 다를 수 있으며, 매장 사정에 따라 같은 금액의 다른 상품으로 바꿀 수 있습니다.</li></ul></div></section>';
 }
@@ -746,6 +749,7 @@ function resultPage(){
       +'<span class="mini-gift" aria-hidden="true"><img src="'+giftImage+'" alt="" width="34" height="34"></span>'
       +'스폰서 설문 참여하고 경품 받기</button></div>':'')+'</section><section class="map-panel result-map"><h3>AI 활용과 보안 대비, 다른 회사와 비교하면?</h3><div class="chips" aria-label="비교 대상">'
     +join(mapTabs.map(([v,t])=>chip('data-group',v,t,state.group===v)))+'</div><div id="compare-map">'+map(stats,score,state.group)+'</div></section></div>'
+    +(r.completed.length?'<div class="result-section">'+ticketStatus(lottery())+'</div>':'')
     +'<div class="metric-grid result-section"><section class="panel"><h3>직원 한 명당 IT 예산(추정)</h3>'
     +(Number.isFinite(stats.budget.mine)?'<span class="metric">'+num(stats.budget.mine)+'만원</span><p>'+peerNote(stats.budget.peer,'만원')+'</p>'
       :'<p>예산을 “잘 모르겠음”으로 답해 비교에서 제외했습니다</p>')+'</section>'
