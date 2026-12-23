@@ -7,7 +7,8 @@ import { surveyCounts, surveyCsv } from '../lib/admin-report.mjs';
 
 const addressBook = '536213';
 const field = process.env.STIBEE_COMPLETION_FIELD?.trim() || 'surveycomplete';
-const directoryPageSize = 1000;
+const directoryPageSize = 500;
+const directoryStatuses = 'subscribed,unsubscribed,archived,ready';
 const pageSize = 24;
 const survey = createSurvey(googleStore);
 const page = String.raw`<!doctype html>
@@ -33,6 +34,7 @@ button:disabled{opacity:.5}
 <input id="secret" type="password" required autocomplete="off">
 <button type="submit">현황 및 반영 대상 확인</button>
 <button type="button" id="apply" disabled>스티비에 반영</button>
+<button type="button" id="verify" disabled>스티비 반영 결과 확인</button>
 <button type="button" id="download" disabled>통합 응답 CSV 다운로드</button>
 </form>
 <p id="status" role="status" aria-live="polite"></p>
@@ -49,6 +51,7 @@ button:disabled{opacity:.5}
 const form = document.getElementById('sync');
 const secret = document.getElementById('secret');
 const apply = document.getElementById('apply');
+const verify = document.getElementById('verify');
 const preview = form.querySelector('[type=submit]');
 const status = document.getElementById('status');
 const download = document.getElementById('download');
@@ -117,26 +120,68 @@ function counts() {
   return '대상 '+plan.total+'명, 수정 요청 성공 '+plan.updated+'명, 수정 API에서 주소 없음 '+plan.missing+'명';
 }
 
+function setSyncBusy(busy) {
+  preview.disabled = busy;
+  apply.disabled = busy || !plan?.total || plan.applied;
+  verify.disabled = busy || !plan?.total;
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   plan = null;
-  preview.disabled = apply.disabled = true;
+  setSyncBusy(true);
   status.textContent = '구글 시트에서 완료자를 확인하고 있습니다…';
   try {
     const result = await request({action:'preview'});
     showReport(result.stats);
     plan = {...result, updated:0, missing:0, cursor:''};
-    status.textContent = '구글 시트의 공통 설문 완료 이메일 '+plan.total+'개를 확인했습니다. 스티비 주소록과의 일치는 반영 단계에서 확인합니다.';
+    status.textContent = '구글 시트의 공통 설문 완료 이메일 '+plan.total+'개를 확인했습니다.';
   } catch (error) {
     status.textContent = error.message;
   } finally {
-    preview.disabled = false;
-    apply.disabled = !plan?.total;
+    setSyncBusy(false);
+  }
+});
+
+async function verifyDirectory() {
+  const summary = plan.applied ? counts()+'\n' : '';
+  status.textContent = summary+'스티비 주소록에서 이메일과 완료 값을 확인하고 있습니다…';
+  let offset = 0;
+  let verified = 0;
+  let found = 0;
+  let result;
+  do {
+    result = await request({action:'verify', cutoff:plan.cutoff, offset});
+    verified += result.verified;
+    found += result.found;
+    offset = result.nextOffset;
+    if (offset !== null && found < plan.total) await new Promise(resolve => setTimeout(resolve, 650));
+  } while (offset !== null && found < plan.total);
+
+  status.textContent = summary+'대상 '+plan.total+'명 중 스티비 주소록('+result.addressBook+')에서 이메일 일치 '+found+'명, 완료 값 확인 '+verified+'명';
+  if (found < plan.total) {
+    status.textContent += '\n이 주소록에서 찾지 못한 설문 이메일 '+(plan.total-found)+'개';
+  }
+  if (verified < found) {
+    status.textContent += '\n주소록에 있지만 완료 값이 확인되지 않은 구독자 '+(found-verified)+'명. 2차 메일 발송 전에 반영 상태를 확인해 주세요.';
+  } else if (found) {
+    status.textContent += '\n주소록에서 일치한 이메일의 완료 값이 모두 확인됐습니다. 스티비에서 미응답 세그먼트를 확인해 주세요.';
+  }
+}
+
+verify.addEventListener('click', async () => {
+  setSyncBusy(true);
+  try {
+    await verifyDirectory();
+  } catch (error) {
+    status.textContent = (plan.applied ? counts()+'\n' : '')+error.message;
+  } finally {
+    setSyncBusy(false);
   }
 });
 
 apply.addEventListener('click', async () => {
-  preview.disabled = apply.disabled = true;
+  setSyncBusy(true);
   status.textContent = '스티비에 반영하고 있습니다…';
   try {
     let result;
@@ -148,37 +193,12 @@ apply.addEventListener('click', async () => {
       status.textContent = counts();
       if (result.more) await new Promise(resolve => setTimeout(resolve, 700));
     } while (result.more);
-    status.textContent = counts()+'\n스티비 주소록에서 이메일과 완료 값을 확인하고 있습니다…';
-    let offset = 0, verified = 0, found = 0, keySeen = false;
-    do {
-      result = await request({action:'verify', cutoff:plan.cutoff, offset});
-      verified += result.verified;
-      found += result.found;
-      keySeen ||= result.keySeen;
-      offset = result.nextOffset;
-      if (offset !== null && found < plan.total) await new Promise(resolve => setTimeout(resolve, 650));
-    } while (offset !== null && found < plan.total);
-    status.textContent = counts()+'\n스티비 주소록 '+result.addressBook+'에서 이메일 일치 '+found+'명, 완료 값 확인 '+verified+'명';
-    if (verified < plan.total && plan.missing) {
-      if (found < plan.total) {
-        status.textContent += '\n설문에 입력한 이메일이 이 주소록에 등록돼 있는지 확인해 주세요.';
-      }
-      if (found > plan.updated) {
-        status.textContent += '\n일부 이메일이 주소록 조회에서 확인됐지만 스티비가 수정 요청을 거절했습니다.';
-      }
-    } else if (verified < plan.total) {
-      status.textContent += keySeen
-        ? '\n일부 수정 요청의 완료 값을 확인하지 못했습니다. 잠시 후 다시 반영하고 발송 대상을 확인해 주세요.'
-        : '\n주소록에서 연동 필드 키 '+result.field+'를 확인해 주세요. 필드 이름과 키는 별개입니다.';
-    } else {
-      status.textContent += '\n반영이 끝났습니다. 스티비의 미응답 세그먼트에서 발송 대상을 확인해 주세요.';
-    }
-    plan = null;
+    plan.applied = true;
+    await verifyDirectory();
   } catch (error) {
     status.textContent = counts()+'\n'+error.message;
   } finally {
-    preview.disabled = false;
-    apply.disabled = !plan;
+    setSyncBusy(false);
   }
 });
 </script>`;
@@ -200,25 +220,30 @@ export function completedEmails(data, cutoff) {
 
 class StibeeError extends Error {}
 
-async function stibeeError(response,{allowMissing=false}={}){
+async function stibeeError(response, operation) {
   const error = await response.json().catch(() => null);
   const code = error?.code;
-  if (allowMissing && code === 'Errors.List.NotExistEmail') return 'missing';
+  if (operation === '구독자 수정' && code === 'Errors.List.NotExistEmail') return 'missing';
   if (response.status === 401 || response.status === 403 || code === 'Errors.Authorization.PermissionDenied') {
-    throw new StibeeError('스티비 API 키가 주소록 536213을 수정할 수 있는지 확인해 주세요.');
+    throw new StibeeError('스티비 API 키에 주소록 '+addressBook+'의 '+operation+' 권한이 있는지 확인해 주세요.');
   }
   if (response.status === 429) {
     throw new StibeeError('스티비의 요청 한도에 도달했습니다. 잠시 후 다시 반영해 주세요.');
   }
-  throw new StibeeError('스티비가 요청을 처리하지 못했습니다 (HTTP '+response.status+'). 연동 필드 키 '+field+'를 확인해 주세요.');
+  const reason = typeof code === 'string' && /^Errors(?:\.[A-Za-z0-9]+){2,4}$/u.test(code)
+    ? ', '+code
+    : '';
+  throw new StibeeError('스티비 '+operation+'에 실패했습니다 (HTTP '+response.status+reason+').');
 }
 
 async function verifyCompletion(emails,key,offset){
-  const params = new URLSearchParams({offset:String(offset),limit:String(directoryPageSize)});
+  const params = new URLSearchParams({
+    statuses:directoryStatuses, offset:String(offset), limit:String(directoryPageSize)
+  });
   const response = await fetch('https://api.stibee.com/v2/lists/'+addressBook+'/subscribers?'+params,{
     headers:{AccessToken:key},signal:AbortSignal.timeout(6500)
   });
-  if (!response.ok) await stibeeError(response);
+  if (!response.ok) await stibeeError(response,'구독자 목록 조회');
   const rows = await response.json();
   if (!Array.isArray(rows)) throw new StibeeError('스티비에서 구독자 목록을 확인할 수 없습니다.');
   const candidates = new Set(emails);
@@ -226,8 +251,6 @@ async function verifyCompletion(emails,key,offset){
   return {
     found:matched.length,
     verified:matched.filter(record=>record.fields?.[field]==='완료').length,
-    keySeen:matched.some(record=>Object.hasOwn(record.fields||{},field)),
-    field,
     addressBook,
     nextOffset:rows.length===directoryPageSize?offset+rows.length:null
   };
@@ -244,7 +267,7 @@ async function updateSubscriber(path, key) {
     }
   );
   if (response.ok) return 'updated';
-  return stibeeError(response,{allowMissing:true});
+  return stibeeError(response,'구독자 수정');
 }
 async function markComplete(email, key) {
   const encoded=encodeURIComponent(email);
@@ -332,3 +355,4 @@ export default async function handler(req, res) {
       : '연동을 마치지 못했습니다. 잠시 후 다시 실행해 주세요.'});
   }
 }
+
