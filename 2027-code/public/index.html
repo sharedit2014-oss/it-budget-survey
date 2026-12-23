@@ -358,10 +358,10 @@ function draftRead(storageKey=draftKey){try{return JSON.parse(readStore(storageK
 const savedId=readStore(key);
 const previousId=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(savedId||'')?savedId:null;
 const id=previousId||uuid();
-let submissionId=draftRead()?.submissionId||uuid();
+const submissionId=draftRead()?.submissionId||uuid();
 writeStore(key,id);
 const state={view:'loading',cursor:0,answers:{},other:{},profile:{},contact:{},sponsorAnswers:{},sponsorOther:{},sponsor:null,
-  error:'',busy:false,group:'all',redo:false,overview:null,config:null,result:null,sharedUrl:'',status:'pending',commonConsent:{collect:false,marketing:false},sponsorConsent:{},sponsorContact:{},editContact:false,
+  error:'',duplicateResponse:false,busy:false,group:'all',overview:null,config:null,result:null,sharedUrl:'',status:'pending',commonConsent:{collect:false,marketing:false},sponsorConsent:{},sponsorContact:{},editContact:false,
   recoveryAvailable:false,recovered:false,recoveryEmail:'',recoveryNote:''};
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const set=(object,key,value)=>Object.defineProperty(object,key,{value,enumerable:true,writable:true,configurable:true});
@@ -377,7 +377,7 @@ async function rpc(name,...args){
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:name,args})
   });
   const data=await result.json();
-  if(!result.ok||!data.ok)throw new Error(data.message||'처리하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+  if(!result.ok||!data.ok)throw Object.assign(new Error(data.message||'처리하지 못했습니다. 잠시 후 다시 시도해 주세요.'),{code:data.code});
   if(name==='loadSurvey')data.url=location.origin+(campaignBase||'/');
   return data;
 }
@@ -393,7 +393,7 @@ function screenRoute(view){
 }
 function go(view,cursor=0,historyMode='push',{focusHeading=true}={}){
   if(view!=='common')reviewingCommon=false;
-  state.view=view;state.cursor=cursor;state.error='';render();persist();
+  state.view=view;state.cursor=cursor;state.error='';state.duplicateResponse=false;render();persist();
   if(!['loading','unavailable'].includes(view)){
     const path=screenRoute(view);
     if(path!==currentRoute&&historyMode!=='skip')window.history[historyMode+'State']({view},'',campaignUrl(path)||'/');
@@ -409,8 +409,8 @@ function persist(){
     return;
   }
   if(!['common','profile'].includes(state.view))return;
-  const {cursor,view,answers,other,profile,redo}=state;
-  writeStore(draftKey,JSON.stringify({cursor,view,answers,other,profile,redo,revision:state.config.revision,submissionId}));
+  const {cursor,view,answers,other,profile}=state;
+  writeStore(draftKey,JSON.stringify({cursor,view,answers,other,profile,revision:state.config.revision,submissionId}));
 }
 function currentQuestion(){
   return state.view==='common'?state.config.common[state.cursor]:sponsorPath()[state.cursor];
@@ -561,6 +561,7 @@ function profileView(){
       '보유 및 이용 기간: 동의를 철회할 때까지',
       '동의하지 않아도 설문 참여와 결과 확인, 경품 추첨에는 영향이 없습니다.'
     ])+'</section><p class="error" data-intake-summary role="alert"></p>'+err()+'<div class="step-actions">'+b('previous','이전',true,state.busy)
+    +(state.duplicateResponse&&state.recoveryAvailable?b('recover-duplicate','이메일로 내 결과 찾기',true):'')
     +'<button type="submit" class="btn"'+(state.busy?' disabled':'')+'>'+(state.busy?'저장 중…':'결과 확인하기')+'</button></div></form></section></div>';
 }
 function map(stats,score=null,group='all',preview=false){
@@ -764,7 +765,7 @@ function resultPage(){
       +'<p>스스로 평가한 보안 수준 '+score.confidence+'점 / 실제 갖춘 보안 체계 '+score.readiness+'점</p>'
       +(Math.abs(difference)>=20?'<p>'+(difference>0?'실제 갖춘 보안 체계보다 스스로 높게 평가하고 있습니다':'실제 갖춘 보안 체계에 비해 스스로 낮게 평가하고 있습니다')+'</p>':'')+'</section>':'')
     +'<section class="panel faq result-section"><h3>문항별 응답 분포</h3>'+(used||'<p>비교할 응답이 아직 5건이 되지 않습니다</p>')+'</section>'
-    +'<div class="actions">'+b('share','동료 IT 담당자에게 설문 링크 보내기',true)+(!state.recovered&&r.status==='open'?b('redo','공통 설문 다시 응답',true):'')
+    +'<div class="actions">'+b('share','동료 IT 담당자에게 설문 링크 보내기',true)
     +'</div><p id="announcer" role="status"></p>'+(showSponsors?resultSponsorCard():'')+ambassadorCard()+'</div>';
 }
 function delta(value){return Number.isFinite(value)?(value>0?'+':'')+num(value)+'%p':'—';}
@@ -940,6 +941,7 @@ async function sendCommon(form){
   state.contact=Object.fromEntries(fields.map(([id])=>[id,String(data.get(id)||'').trim()]));
   state.commonConsent={collect:data.has('collect'),marketing:data.has('marketing')};
   state.error='';
+  state.duplicateResponse=false;
   form.querySelector('#error-line').textContent='';
   const issues=intakeIssues();
   if(issues.size){
@@ -953,16 +955,20 @@ async function sendCommon(form){
   analysisDialog.showModal();
   try{
     const out=await rpc('submitSurvey',{id,revision:state.config.revision,answers:state.answers,other:state.other,profile:state.profile,
-      contact:state.contact,requestId:submissionId,redo:state.redo,consent:{consent_collect:'yes',consent_marketing:state.commonConsent.marketing?'yes':'no'}});
-    state.result=out.result;state.contact={};state.redo=false;writeStore(draftKey,'null');
+      contact:state.contact,requestId:submissionId,consent:{consent_collect:'yes',consent_marketing:state.commonConsent.marketing?'yes':'no'}});
+    state.result=out.result;state.contact={};writeStore(draftKey,'null');
     state.busy=false;analysisDialog.close();go('result');
-  }catch(e){state.error=e.message;state.busy=false;analysisDialog.close();render();app.querySelector('[data-intake-form] [type=submit]')?.focus();}
+  }catch(e){
+    state.error=e.message;state.duplicateResponse=e.code==='duplicate_response';
+    state.busy=false;analysisDialog.close();render();
+    (app.querySelector('[data-act="recover-duplicate"]')||app.querySelector('[data-intake-form] [type=submit]'))?.focus();
+  }
 }
 async function start(){
   if(state.status!=='open')return;
   const draft=draftRead();
   if(draft&&draft.revision===state.config.revision){
-    state.answers=draft.answers||{};state.other=draft.other||{};state.profile=draft.profile||{};state.redo=Boolean(draft.redo);
+    state.answers=draft.answers||{};state.other=draft.other||{};state.profile=draft.profile||{};
     return go(draft.view==='profile'?'profile':'common',Math.min(state.config.common.length-1,draft.cursor||0));
   }
   if(state.result)return go('result');
@@ -1025,17 +1031,6 @@ async function initialize(){
     });
   }catch(e){state.error=e.message;state.view='unavailable';render();}
 }
-async function redo(){
-  submissionId=uuid();
-  writeStore(draftKey,'null');
-  try {
-    const fresh=await rpc('loadSurvey',id,'');
-    state.config=fresh.config;state.overview=fresh.overview;state.status=fresh.status||'open';
-    if(state.status!=='open')return go('home');
-    Object.assign(state,{answers:{},other:{},profile:{},contact:{},commonConsent:{collect:false,marketing:false},redo:true});
-    go('common');
-  }catch(e){const message=document.getElementById('announcer');if(message)message.textContent=e.message;}
-}
 function share(){
   const alert=document.getElementById('announcer');
   if(!state.sharedUrl){alert.textContent='설문 공유 주소가 아직 준비되지 않았습니다.';return;}
@@ -1077,7 +1072,7 @@ async function verifyRecovery(){
   }catch(error){state.error=error.message;state.busy=false;render();}
 }
 const actions={
-  start,previous,next,results:()=>go('result'),retry:initialize,share,redo,sponsors:()=>go('sponsors'),
+  start,previous,next,results:()=>go('result'),retry:initialize,share,sponsors:()=>go('sponsors'),
   'sponsor-start':()=>go('sponsor'),
   'sponsor-open':e=>{
     state.sponsor=state.result.config.sponsors.find(s=>s.id===e.dataset.sponsor);
@@ -1087,6 +1082,7 @@ const actions={
   'send-sponsor':sendSponsor,
   'back-sponsor-question':()=>go('sponsor',Math.max(0,sponsorPath().length-1)),
   'open-recovery':()=>{recoveryToken=null;state.recoveryNote='';go('recovery');},
+  'recover-duplicate':()=>{state.recoveryEmail=state.contact.email;actions['open-recovery']();},
   'verify-recovery':verifyRecovery,
   'recovery-home':()=>{recoveryToken=null;go('home');},
   'edit-contact':()=>{if(!state.editContact||contactReady(state.sponsorContact)){state.editContact=!state.editContact;state.error='';}else state.error='연락처 형식을 확인해 주세요.';render();}

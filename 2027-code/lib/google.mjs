@@ -1,4 +1,4 @@
-import { createSign } from 'node:crypto';
+import { createHmac,createSign } from 'node:crypto';
 
 const scope = 'https://www.googleapis.com/auth/spreadsheets';
 const tokenUrl = 'https://oauth2.googleapis.com/token';
@@ -54,6 +54,11 @@ export function cells(row){
 export function makeAppend(items){
   return {requests:items.map(([kind,row])=>({appendCells:{sheetId:sheets[kind].id,fields:'userEnteredValue',rows:[cells(row)]}}))};
 }
+function submissionClaim(name){
+  return {addNamedRange:{namedRange:{
+    namedRangeId:name,name,range:{sheetId:sheets.common.id,startRowIndex:0,endRowIndex:1,startColumnIndex:0,endColumnIndex:1}
+  }}};
+}
 export const googleStore={
   async ranges(names){
     const params=new URLSearchParams();
@@ -61,7 +66,15 @@ export const googleStore={
     const r=await google('/values:batchGet?'+params);
     return r.valueRanges.map(v=>v.values||[]);
   },
-  async append(items){
-    await google(':batchUpdate',{method:'POST',body:JSON.stringify(makeAppend(items))});
+  async append(items,commonSubmission){
+    const batch=makeAppend(items);
+    if(commonSubmission){
+      const secret=process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY?.replace(/\\n/g,'\n');
+      if(!secret)throw new Error('Google Sheets 서비스 계정 설정이 필요합니다.');
+      const participant=createHmac('sha256',secret).update('survey-2027-participant\0'+commonSubmission.participant).digest('hex');
+      // Sheets creates both unique claims and appends both rows in one atomic update.
+      batch.requests.unshift(submissionClaim('Survey2027Participant_'+participant),submissionClaim('Survey2027Response_'+commonSubmission.id));
+    }
+    await google(':batchUpdate',{method:'POST',body:JSON.stringify(batch)});
   }
 };

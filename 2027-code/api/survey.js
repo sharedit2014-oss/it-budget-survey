@@ -13,7 +13,7 @@ export default async function handler(req,res) {
       throw new UserError('요청 형식을 확인해 주세요.');
     return res.status(200).json({ok:true,...await survey[data.action](data.args)});
   }catch(error){
-    if(error instanceof UserError)return res.status(error.status).json({ok:false,message:error.message});
+    if(error instanceof UserError)return res.status(error.status).json({ok:false,message:error.message,code:error.code});
     if(error.status===429||error.status===503){
       res.setHeader('Retry-After','10');
       return res.status(503).json({ok:false,message:'응답이 몰리고 있습니다. 응답 내용은 화면에 남아 있으니 잠시 후 다시 제출해 주세요.'});

@@ -13,9 +13,19 @@ cfg.flowVersion=3;
 const versions=[[cfg.revision,'2026-12-09','1','~'+JSON.stringify(cfg)]];
 function memory(){
   const rows={common:[],contacts:[],sponsor:[]};
+  const participants=new Set(), responseIds=new Set();
   let writes=0;
   return {rows, get writes(){return writes;},async ranges(){return [versions,rows.common.slice(),rows.contacts.slice(),rows.sponsor.slice()];},
-    async append(items){writes++;assert.equal(makeAppend(items).requests.length,2);for(const [key,row] of items)rows[key].push(row);}};
+    async append(items,claim){
+      if(claim){
+        if(participants.has(claim.participant)||responseIds.has(claim.id))throw Object.assign(new Error('Existing claim'),{status:400});
+        participants.add(claim.participant);
+        responseIds.add(claim.id);
+      }
+      writes++;
+      assert.equal(makeAppend(items).requests.length,2);
+      for(const [key,row] of items)rows[key].push(row);
+    }};
 }
 function answer(questions,custom={}){
   return Object.fromEntries(questions.map(q=>{
@@ -33,6 +43,31 @@ function submit(n,id=randomUUID()){
     consent:{consent_collect:'yes',consent_marketing:'no'}};
 }
 process.env.SURVEY_PREVIEW='yes';
+test('existing contact pairs block new browsers and old redo forms without exposing a result',async()=>{
+  const legacy=memory(), form=submit(550);
+  await createSurvey(legacy).submitSurvey([form]);
+  const store=memory();
+  for(const kind of ['common','contacts'])store.rows[kind].push(...legacy.rows[kind]);
+  const api=createSurvey(store);
+  const duplicate={...submit(550),contact:{...form.contact,email:'  '+form.contact.email.toUpperCase(),mobile:'+82 10 6550 1000'}};
+  await assert.rejects(api.submitSurvey([duplicate]),{status:409,code:'duplicate_response'});
+  assert.equal((await api.getResults([form.id])).result.mine.revision,cfg.revision);
+  await api.submitSurvey([{...form,redo:true,requestId:randomUUID(),answers:{...form.answers,budget_change:'-2'}}]);
+  assert.equal((await api.getResults([form.id])).result.mine.answers.budget_change,form.answers.budget_change);
+  assert.equal(store.writes,0);
+  await api.submitSurvey([{...duplicate,contact:{...duplicate.contact,mobile:'010-9999-8888'}}]);
+  assert.equal(store.writes,1);
+});
+
+test('two server instances accept only one concurrent submission for the same pair',async()=>{
+  const store=memory(), first=submit(551), second=submit(551);
+  const results=await Promise.allSettled([createSurvey(store).submitSurvey([first]),createSurvey(store).submitSurvey([second])]);
+  assert.equal(results.filter(result=>result.status==='fulfilled').length,1);
+  assert.equal(results.find(result=>result.status==='rejected').reason.code,'duplicate_response');
+  assert.equal(store.rows.common.length,1);
+  assert.equal(store.rows.contacts.length,1);
+});
+
 test('525 responses and 80 sponsored responses, each submission uses one atomic Sheets batch',async()=>{
   const store=memory(), api=createSurvey(store);
   const participants=Array.from({length:525},(_,i)=>submit(i));

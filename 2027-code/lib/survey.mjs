@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { validateQuestions,indexes,profileCut,classify,summarize,canCompare,normalizedMobile,publicSponsorCopy } from './engine.mjs';
 import { configRange,valuesRange } from './google.mjs';
+import { normalizeEmail } from './recovery.mjs';
 
 export const CONTACT_FIELDS=['company','name','dept','title','email','mobile','phone'];
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -8,7 +9,15 @@ const affirmative=value=>value==='yes'||value==='no';
 const privateCacheMs=25_000;
 const dateFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'});
 export class UserError extends Error {
-  constructor(message,status=422){super(message);this.status=status;}
+  constructor(message,status=422,code){super(message);this.status=status;this.code=code;}
+}
+function participantKey(contact){
+  const email=normalizeEmail(contact.email);
+  const mobile=normalizedMobile(contact.mobile);
+  return email&&mobile?email+'\0'+mobile:'';
+}
+function duplicateResponse(){
+  return new UserError('같은 이메일과 휴대폰 번호로 이미 참여하셨습니다. 이메일 인증으로 기존 결과를 확인해 주세요.',409,'duplicate_response');
 }
 function hash(id){
   if(typeof id!=='string'||!uuid.test(id))throw new UserError('설문 세션을 확인해 주세요.');
@@ -56,6 +65,7 @@ function assemble(data){
       seen.add(event.request);
     }
   }
+  const commonRequests=new Set(seen);
   for(const row of data.sponsor){
     const event=parseEvent(row);
     if(!event||!common.has(event.id))continue;
@@ -64,12 +74,16 @@ function assemble(data){
     sponsor.set(key,event);
     seen.add(event.request);
   }
-  const doneContacts=new Set();
+  const doneContacts=new Set(), registeredParticipants=new Set();
   for(const row of data.contacts){
     const event=parseEvent(row);
     if(!event||!seen.has(event.request)||doneContacts.has(event.request))continue;
     const older=contact.get(event.id)||{};
     contact.set(event.id,{...older,...event.record});
+    if(commonRequests.has(event.request)&&event.record.consent_collect==='yes'){
+      const key=participantKey(event.record);
+      if(key)registeredParticipants.add(key);
+    }
     doneContacts.add(event.request);
   }
   const byId=new Map();
@@ -77,7 +91,7 @@ function assemble(data){
     if(!byId.has(event.id))byId.set(event.id,new Map());
     byId.get(event.id).set(event.record.sponsor,event);
   }
-  return {common,contact,sponsor:byId};
+  return {common,contact,sponsor:byId,registeredParticipants};
 }
 const sponsorCopy={
   "nutanix": {
@@ -208,23 +222,32 @@ export function createSurvey(store,fallback){
       return {contact:Object.fromEntries(CONTACT_FIELDS.map(k=>[k,contact[k]||''])),delivery:contact.consent_delivery||''};
     },
     async submitSurvey([data]) {
-      const id=hash(data?.id),configSet=await load();ensureOpen(configSet.latest);
+      const id=hash(data?.id),configSet=await load(true);ensureOpen(configSet.latest);
       const revision=configSet.configs.get(data.revision);
       if(!revision)throw new UserError('설문 문항이 바뀌었습니다. 새로고침해 주세요.',409);
-      if(configSet.common.has(id)&&!data.redo)return {result:snapshot(configSet,id)};
+      if(configSet.common.has(id))return {result:snapshot(configSet,id)};
       const request='common/'+id+'/'+(uuid.test(data.requestId||'')?data.requestId:id);
-      if(data.redo&&configSet.common.get(id)?.request===request)return {result:snapshot(configSet,id)};
       const answer=questionAnswers(revision.common,data.answers,data.other);
       const profile=questionAnswers(revision.profile,data.profile,{}).answers;
       const contact=cleanContact(data.contact);
       if(data.consent?.consent_collect!=='yes'||!affirmative(data.consent.consent_marketing))throw new UserError('필수 개인정보 동의 항목을 확인해 주세요.');
+      const participant=participantKey(contact);
+      if(configSet.registeredParticipants.has(participant))throw duplicateResponse();
       const scores=indexes(revision,answer.answers);
       const type=classify(scores,profileCut(peerRows(configSet,revision)))?.key||'';
       const items=[
-        ['common',event(id,request,{...answer,revision:revision.revision,profile,scores,type,schema:schemaKey(revision),redo:data.redo===true})],
+        ['common',event(id,request,{...answer,revision:revision.revision,profile,scores,type,schema:schemaKey(revision),redo:false})],
         ['contacts',event(id,request,{...contact,consent_collect:'yes',consent_marketing:data.consent.consent_marketing})]
       ];
-      await store.append(items);
+      try{
+        await store.append(items,{participant,id});
+      }catch(error){
+        if(error.status!==400)throw error;
+        const fresh=await load(true);
+        if(fresh.common.has(id))return {result:snapshot(fresh,id)};
+        if(fresh.registeredParticipants.has(participant))throw duplicateResponse();
+        throw error;
+      }
       attach(configSet,items);
       return {result:snapshot(configSet,id)};
     },
