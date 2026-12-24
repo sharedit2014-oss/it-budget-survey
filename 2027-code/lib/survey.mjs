@@ -7,6 +7,11 @@ export const CONTACT_FIELDS=['company','name','dept','title','email','mobile','p
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const affirmative=value=>value==='yes'||value==='no';
 const privateCacheMs=25_000;
+// The review sheet is only used for public benchmark statistics; no response is removed.
+const comparisonReviewRange="'가짜 DB'!A2:C";
+const comparisonExclusions=rows=>new Set((rows||[])
+  .filter(row=>row[2]==='가짜 DB 의심'&&/^[a-f0-9]{64}$/i.test(row[0]||''))
+  .map(row=>row[0]));
 const dateFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'});
 export class UserError extends Error {
   constructor(message,status=422,code){super(message);this.status=status;this.code=code;}
@@ -161,11 +166,11 @@ export function createSurvey(store,fallback){
   async function load(force=false){
     if(!force&&bundle&&Date.now()<expireAt)return bundle;
     if(pending)return pending;
-    pending=store.ranges([configRange,valuesRange('common'),valuesRange('contacts'),valuesRange('sponsor')])
-      .then(([versions,common,contacts,sponsor])=>{
+    pending=store.ranges([configRange,valuesRange('common'),valuesRange('contacts'),valuesRange('sponsor'),comparisonReviewRange])
+      .then(([versions,common,contacts,sponsor,review])=>{
         const definitions=readDefinitions(versions,fallback);
         if(!definitions.latest)throw new Error('공개 설문 정의를 찾을 수 없습니다.');
-        bundle={...definitions,data:{common,contacts,sponsor},...assemble({common,contacts,sponsor})};
+        bundle={...definitions,data:{common,contacts,sponsor},...assemble({common,contacts,sponsor}),comparisonExclusions:comparisonExclusions(review)};
         expireAt=Date.now()+privateCacheMs;
         return bundle;
       });
@@ -178,7 +183,7 @@ export function createSurvey(store,fallback){
   const choose=(configSet,id)=>configSet.configs.get(id)||configSet.latest;
   function peerRows(configSet,cfg){
     const schema=schemaKey(cfg);
-    return [...configSet.common.values()].filter(({record})=>record.schema===schema)
+    return [...configSet.common.values()].filter(({id,record})=>record.schema===schema&&!configSet.comparisonExclusions.has(id))
       .map(({id,record})=>({id,answers:record.answers,scores:record.scores,profile:record.profile}));
   }
   function snapshot(configSet,id){
