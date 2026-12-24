@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createSurvey,prizeEntries } from './survey.mjs';
 import { makeAppend } from './google.mjs';
 import { surveyCsv } from './admin-report.mjs';
+import { createRecovery } from './recovery.mjs';
 import { drawWeighted,sponsorBranch,summarize } from './engine.mjs';
 
 const page=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
@@ -113,6 +114,55 @@ test('sponsor consent updates preserve each sponsor answer and count a ticket on
   const id=live.common.keys().next().value;
   await assert.rejects(api.updateRecoveredSponsorConsent(id,request,()=>false),{status:401});
   await assert.rejects(api.updateSponsorConsent([{...request,sponsor:'tocsg'}]),{status:404});
+});
+
+test('a verified result can submit another sponsor to the recovered response only',async()=>{
+  const store=memory(), survey=createSurvey(store);
+  const participant=submit(563), otherParticipant=submit(564);
+  await survey.submitSurvey([participant]);
+  await survey.submitSurvey([otherParticipant]);
+  const recoveries=[], mail=[];
+  const recovery=createRecovery({
+    store:{read:async()=>recoveries,add:async row=>recoveries.push(row),claim:async()=>true},
+    survey,config:{secret:'test-secret'.repeat(4),origin:'https://survey.example.test'},send:async message=>mail.push(message)
+  });
+  async function authenticate(form){
+    await recovery.request(form.contact.email,'192.0.2.1');
+    return recovery.exchange(new URL(mail.at(-1).link).hash.slice('#verify='.length));
+  }
+  const verified=await authenticate(participant);
+  const other=await authenticate(otherParticipant);
+  assert.equal(verified.result.consent.entries,0);
+  assert.deepEqual(verified.result.completed,[]);
+  const dr=cfg.sponsors.find(sponsor=>sponsor.id==='digitalrealty');
+  const request={
+    id:otherParticipant.id,sponsor:dr.id,sponsorSession:verified.result.sponsorSession,
+    revision:cfg.revision,sponsorRevision:dr.revision,contact:otherParticipant.contact,
+    answers:answer(dr.questions,{dr_ai_stage:'none',dr_expand_when:'none'}),
+    consent:{consent_share:'yes',consent_delivery:'yes'}
+  };
+  assert.equal(await recovery.submitSponsor(undefined,request),null);
+  assert.equal(await recovery.submitSponsor(other.cookie,request),null);
+  assert.equal(store.rows.sponsor.length,0);
+  const accepted=await recovery.submitSponsor(verified.cookie,request);
+  assert.deepEqual(accepted.result.completed,[dr.id]);
+  assert.equal(accepted.result.consent.entries,1);
+  assert.equal(accepted.result.sponsorSession,verified.result.sponsorSession);
+  assert.equal((await recovery.result(verified.cookie)).consent.entries,1);
+  assert.deepEqual((await recovery.result(other.cookie)).completed,[]);
+  assert.equal((await survey.findRecoveryRecipient(participant.contact.email)).email,participant.contact.email);
+  assert.equal((await survey.getResults([participant.id])).result.consent.entries,1);
+  await recovery.submitSponsor(verified.cookie,request);
+  assert.equal(store.rows.sponsor.length,1);
+  const revoke={...request,consent:{consent_share:'no',consent_delivery:'yes'}};
+  assert.equal(await recovery.updateSponsorConsent(other.cookie,revoke),null);
+  const amended=await recovery.updateSponsorConsent(verified.cookie,revoke);
+  assert.equal(amended.result.consent.entries,0);
+  assert.equal(amended.result.sponsorSession,verified.result.sponsorSession);
+
+  const contactRow=store.rows.contacts.find(row=>row[1].startsWith('common/')&&JSON.parse(row[3]).email===participant.contact.email);
+  contactRow[3]=JSON.stringify({...JSON.parse(contactRow[3]),email:'changed@example.test'});
+  await assert.rejects(recovery.submitSponsor(verified.cookie,request),{status:401});
 });
 
 test('525 responses and 80 sponsored responses, each submission uses one atomic Sheets batch',async()=>{

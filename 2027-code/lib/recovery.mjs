@@ -24,6 +24,9 @@ export function recoveryConfig(env=process.env){
 
 export function createRecovery({store,survey,config,send,now=Date.now,randomToken=()=>randomBytes(32).toString('base64url')}){
   const sign=(purpose,value)=>createHmac('sha256',config.secret).update(purpose+'\0'+value).digest('base64url');
+  const allowedEmail=(email,emailKey)=>Boolean(normalizeEmail(email))&&sign('email',normalizeEmail(email))===emailKey;
+  const sponsorSession=(id,emailKey)=>sign('sponsor-session',id+'.'+emailKey);
+  const withSponsorSession=(result,id,emailKey)=>({...result,sponsorSession:sponsorSession(id,emailKey)});
   function readSession(header=''){
     const value=header.split(';').map(s=>s.trim()).find(s=>s.startsWith(cookieName+'='))?.slice(cookieName.length+1);
     const [id,emailKey,expires,signature,extra]=value?.split('.')||[];
@@ -34,7 +37,7 @@ export function createRecovery({store,survey,config,send,now=Date.now,randomToke
   }
   async function confirmedResult(id,emailKey){
     const found=await survey.recoverResult(id);
-    return sign('email',normalizeEmail(found.email))===emailKey?found.result:null;
+    return allowedEmail(found.email,emailKey)?withSponsorSession(found.result,id,emailKey):null;
   }
   async function request(email,ip){
     if(!emailIsValid(email))return;
@@ -71,8 +74,18 @@ export function createRecovery({store,survey,config,send,now=Date.now,randomToke
     async updateSponsorConsent(header,data){
       const session=readSession(header);
       if(!session)return null;
-      return survey.updateRecoveredSponsorConsent(session.id,data,
-        email=>sign('email',normalizeEmail(email))===session.emailKey);
+      const {id,emailKey}=session;
+      if(data?.sponsorSession!==sponsorSession(id,emailKey))return null;
+      const {result}=await survey.updateRecoveredSponsorConsent(id,data,email=>allowedEmail(email,emailKey));
+      return {result:withSponsorSession(result,id,emailKey)};
+    },
+    async submitSponsor(header,data){
+      const session=readSession(header);
+      if(!session)return null;
+      const {id,emailKey}=session;
+      if(data?.sponsorSession!==sponsorSession(id,emailKey))return null;
+      const {result}=await survey.submitRecoveredSponsor(id,data,email=>allowedEmail(email,emailKey));
+      return {result:withSponsorSession(result,id,emailKey)};
     }
   };
 }

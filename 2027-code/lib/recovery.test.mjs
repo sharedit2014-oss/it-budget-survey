@@ -44,10 +44,11 @@ test('result link is single-use even for concurrent exchanges; cookie is limited
   const token=new URL(emails[0].link).hash.slice('#verify='.length);
   const exchanges=await Promise.all([service.exchange(token),service.exchange(token)]);
   assert.equal(exchanges.filter(Boolean).length,1);
-  const {cookie}=exchanges.find(Boolean);
+  const {cookie,result:verified}=exchanges.find(Boolean);
   assert.match(cookie,/HttpOnly; Secure; SameSite=Lax/);
   const header=cookie.split(';')[0];
-  assert.deepEqual(await service.result(header),result);
+  assert.match(verified.sponsorSession,/^[A-Za-z0-9_-]{43}$/);
+  assert.deepEqual(await service.result(header),{...result,sponsorSession:verified.sponsorSession});
   assert.equal(await service.exchange(token),null);
   assert.equal(await service.result(header.replace(/(=.{5})./,'$1z')),null);
   advance(8*24*3600_000);

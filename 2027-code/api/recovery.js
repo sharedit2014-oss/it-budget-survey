@@ -46,8 +46,12 @@ export default async function handler(req,res){
     }
     if(req.method!=='POST')return res.status(405).json({ok:false});
     if(req.headers.origin!==config.origin||!req.headers['content-type']?.startsWith('application/json'))return res.status(403).json({ok:false});
-    if(Number(req.headers['content-length'])>2000)return res.status(413).json({ok:false});
+    const length=Number(req.headers['content-length']);
+    if(length>30_000)return res.status(413).json({ok:false,message:'응답이 너무 깁니다.'});
     const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
+    const limit=body?.action==='submitSponsor'?25_000:2000;
+    if((limit===2000&&length>limit)||JSON.stringify(body??null).length>limit)
+      return res.status(413).json({ok:false,message:'응답이 너무 깁니다.'});
     if(body?.action==='request'){
       const started=Date.now();
       try{await recovery.request(normalizeEmail(body.email),String(req.headers['x-real-ip']||'').slice(0,64));}
@@ -61,8 +65,8 @@ export default async function handler(req,res){
       res.setHeader('Set-Cookie',verified.cookie);
       return res.status(200).json({ok:true,result:verified.result});
     }
-    if(body?.action==='updateSponsorConsent'){
-      const updated=await recovery.updateSponsorConsent(req.headers.cookie,body);
+    if(body?.action==='updateSponsorConsent'||body?.action==='submitSponsor'){
+      const updated=await recovery[body.action](req.headers.cookie,body);
       if(!updated)return res.status(401).json({ok:false,message:'설문 결과 확인을 위해 다시 인증해 주세요.'});
       return res.status(200).json({ok:true,result:updated.result});
     }

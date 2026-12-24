@@ -197,9 +197,10 @@ export function createSurvey(store,fallback){
       currentSettings:configSet.latest.settings,status:dates(configSet.latest),
       stats:summarize(config,peerRows(configSet,config),{id,answers,profile,scores})};
   }
-  async function owner(id,fresh=false){
+  async function owner(id,fresh=false,allowEmail){
     let configSet=await load(fresh);
     if(!fresh&&!configSet.common.has(id))configSet=await load(true);
+    if(allowEmail&&!allowEmail(configSet.contact.get(id)?.email))throw new UserError('이메일 인증을 다시 진행해 주세요.',401);
     const result=snapshot(configSet,id);
     if(!result)throw new UserError('먼저 공통 설문을 제출해 주세요.',404);
     return {configSet,result};
@@ -225,6 +226,30 @@ export function createSurvey(store,fallback){
     if(configSet.consentRequests.has(request)||
       (submission.record.consent_share===consent.consent_share&&submission.record.consent_delivery===consent.consent_delivery))return {result};
     const items=[['sponsor',event(id,request,{kind:'consent',sponsor:data.sponsor,...consent})]];
+    await store.append(items);
+    attach(configSet,items);
+    return {result:snapshot(configSet,id)};
+  }
+  async function saveSponsorSubmission(id,data,allowEmail){
+    const {configSet,result}=await owner(id,true,allowEmail);
+    ensureOpen(configSet.latest);
+    if(result.mine.revision!==data?.revision)throw new UserError('공통 결과를 다시 열어 주세요.',409);
+    const activeSponsor=result.config.sponsors.find(item=>item.id===data.sponsor);
+    if(!activeSponsor)throw new UserError('스폰서 설문을 확인해 주세요.');
+    if(data.sponsorRevision!==activeSponsor.revision)
+      throw new UserError('스폰서 설문 문항이 바뀌었습니다. 결과를 다시 열어 주세요.',409);
+    const sponsorRevision=data.sponsorRevision||data.revision;
+    const sponsor=configSet.configs.get(sponsorRevision)?.sponsors.find(item=>item.id===data.sponsor);
+    if(!sponsor)throw new UserError('스폰서 설문을 확인해 주세요.');
+    if(result.completed.includes(sponsor.id))return saveSponsorConsent(id,data,allowEmail);
+    const consent=checkedSponsorConsent(data.consent);
+    const answer=questionAnswers(sponsor.questions,data.answers,data.other,result.mine.answers);
+    const contacts=!allowEmail&&data.contact?cleanContact(data.contact):{};
+    const request='sponsor/'+id+'/'+sponsor.id;
+    const items=[
+      ['sponsor',event(id,request,{...answer,sponsor:sponsor.id,revision:sponsorRevision,...consent})],
+      ['contacts',event(id,request,{...contacts,consent_delivery:consent.consent_delivery})]
+    ];
     await store.append(items);
     attach(configSet,items);
     return {result:snapshot(configSet,id)};
@@ -298,27 +323,10 @@ export function createSurvey(store,fallback){
       return {result:snapshot(configSet,id)};
     },
     async submitSponsor([data]) {
-      const id=hash(data?.id),{configSet,result}=await owner(id,true);ensureOpen(configSet.latest);
-      if(result.mine.revision!==data.revision)throw new UserError('공통 결과를 다시 열어 주세요.',409);
-      const activeSponsor=result.config.sponsors.find(item=>item.id===data.sponsor);
-      if(!activeSponsor)throw new UserError('스폰서 설문을 확인해 주세요.');
-      if(data.sponsorRevision!==activeSponsor.revision)
-        throw new UserError('스폰서 설문 문항이 바뀌었습니다. 결과를 다시 열어 주세요.',409);
-      const sponsorRevision=data.sponsorRevision||data.revision;
-      const sponsor=configSet.configs.get(sponsorRevision)?.sponsors.find(item=>item.id===data.sponsor);
-      if(!sponsor)throw new UserError('스폰서 설문을 확인해 주세요.');
-      if(result.completed.includes(sponsor.id))return saveSponsorConsent(id,data);
-      const consent=checkedSponsorConsent(data.consent);
-      const answer=questionAnswers(sponsor.questions,data.answers,data.other,result.mine.answers);
-      const contacts=data.contact?cleanContact(data.contact):{};
-      const request='sponsor/'+id+'/'+sponsor.id;
-      const items=[
-        ['sponsor',event(id,request,{...answer,sponsor:sponsor.id,revision:sponsorRevision,...consent})],
-        ['contacts',event(id,request,{...contacts,consent_delivery:consent.consent_delivery})]
-      ];
-      await store.append(items);
-      attach(configSet,items);
-      return {result:snapshot(configSet,id)};
+      return saveSponsorSubmission(hash(data?.id),data);
+    },
+    async submitRecoveredSponsor(id,data,allowEmail) {
+      return saveSponsorSubmission(id,data,allowEmail);
     },
     async exportData() {return load(true);}
   };
