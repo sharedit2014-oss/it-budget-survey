@@ -6,6 +6,7 @@ import { createSurvey } from '../lib/survey.mjs';
 import { surveyCounts, surveyCsv } from '../lib/admin-report.mjs';
 
 const addressBook = '536213';
+const additionalReviewRange = "'추가 검토'!A2:C";
 const field = process.env.STIBEE_COMPLETION_FIELD?.trim() || 'surveycomplete';
 const directoryPageSize = 500;
 const directoryStatuses = 'subscribed,unsubscribed,archived,ready';
@@ -25,6 +26,11 @@ input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #a8b8c9;bor
 button{margin-top:15px;background:#1459a8;color:white;border:0;border-radius:6px;padding:10px 14px;font-size:16px}
 button:disabled{opacity:.5}
 #status{white-space:pre-line}
+.stat-table{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;margin:12px 0}
+.stat-table dt,.stat-table dd{padding:8px 0;margin:0;border-bottom:1px solid #e6edf4}
+.stat-table dd{text-align:right;font-variant-numeric:tabular-nums}
+.stat-table dt.highlight,.stat-table dd.highlight{font-weight:750;color:#1459a8}
+.stat-note{color:#4a6176;font-size:14px}
 </style>
 <main>
 <h1>2027 설문 운영 현황</h1>
@@ -41,10 +47,15 @@ button:disabled{opacity:.5}
 <p>독려 메일 발송 전 <strong>스티비에 반영</strong>을 누르면 주소록의 완료 필드가 갱신됩니다.</p>
 <section id="report" hidden>
 <h2>참여 현황</h2>
-<dl id="counts"></dl>
+<dl id="counts" class="stat-table"></dl>
+<h3>분석 기준 적용</h3>
+<dl id="quality" class="stat-table"></dl>
+<p id="quality-note" class="stat-note"></p>
+<h3>메인 화면의 비교 표본</h3>
+<dl id="benchmark" class="stat-table"></dl>
+<p id="benchmark-note" class="stat-note"></p>
 <h3>스폰서별 완료 건수</h3>
 <ul id="sponsors"></ul>
-<p>공통 완료 건수는 저장된 응답 ID 기준입니다. 이메일 수는 같은 주소를 한 번만 셉니다.</p>
 </section>
 </main>
 <script nonce="__NONCE__">
@@ -58,20 +69,42 @@ const download = document.getElementById('download');
 const report = document.getElementById('report');
 let plan = null;
 
-function showReport(stats) {
-  const counts = document.getElementById('counts');
+function showStats(id, rows) {
+  const counts = document.getElementById(id);
   counts.replaceChildren();
-  for (const [label, total] of [
-    ['공통 설문 완료', stats.common+'건'],
-    ['공통 설문 완료 이메일', stats.emailCount+'개'],
-    ['스폰서 설문 1개 이상 완료', stats.sponsorParticipants+'건']
-  ]) {
+  for (const [label, total, highlight] of rows) {
     const term = document.createElement('dt');
     term.textContent = label;
     const detail = document.createElement('dd');
     detail.textContent = total;
+    if(highlight)term.className=detail.className='highlight';
     counts.append(term, detail);
   }
+}
+
+function showReport(stats) {
+  showStats('counts',[
+    ['공통 설문 완료 (응답 ID 기준)',stats.common+'건'],
+    ['공통 설문 완료 이메일 (고유 주소)',stats.emailCount+'개'],
+    ['스폰서 설문 1개 이상 완료',stats.sponsorParticipants+'건']
+  ]);
+  const q=stats.quality;
+  showStats('quality',[
+    ['기존 의심 목록 적용',q.suspectExcluded+'건'],
+    ['동일 이메일·휴대폰 번호의 후속 응답',q.duplicatesExcluded+'건'],
+    ['두 제외 기준에 겹치는 응답',q.overlap+'건'],
+    ['실제 제외 합계',q.excludedTotal+'건'],
+    ['잠정 유효 응답',q.valid+'건',true],
+    ['추가 검토 중 (잠정 유효에 포함)',q.review?q.review.pending+'건':'조회 불가'],
+    ['참고 관찰 (잠정 유효에 포함)',q.review?q.review.reference+'건':'조회 불가']
+  ]);
+  document.getElementById('quality-note').textContent='잠정 유효 응답 = 전체 '+stats.common+'건 − 실제 제외 '+q.excludedTotal+'건. 초기 76건은 예산 배분 비중 변화 통계에서만 별도로 적용합니다.';
+  showStats('benchmark',[
+    ['메인 그래프에 표시되는 표본',q.benchmark+'건',true],
+    ['비교 대상 업종 기준으로 빠진 응답',q.benchmarkOutOfScope+'건'],
+    ['메인 표본에 남아 있는 기존 중복 후속 응답',q.benchmarkDuplicates+'건']
+  ]);
+  document.getElementById('benchmark-note').textContent='메인 그래프는 현재 문항 구성에서 기존 의심 목록과 IT 솔루션 벤더·총판·리셀러 응답을 제외한 표본으로 그립니다.';
   const sponsors = document.getElementById('sponsors');
   sponsors.replaceChildren();
   for (const sponsor of stats.sponsors) {
@@ -312,9 +345,11 @@ export default async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
     const now = Date.now();
     if (body?.action === 'preview') {
-      const data = await survey.exportData();
+      const [data,[reviewRows]] = await Promise.all([
+        survey.exportData(),googleStore.ranges([additionalReviewRange]).catch(()=>[null])
+      ]);
       const emails = completedEmails(data,now);
-      return res.status(200).json({total:emails.length, cutoff:now, stats:surveyCounts(data)});
+      return res.status(200).json({total:emails.length, cutoff:now, stats:surveyCounts(data,reviewRows)});
     }
     if (body?.action === 'export') {
       const csv = surveyCsv(await survey.exportData(),secret);

@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { createSurvey,prizeEntries } from './survey.mjs';
+import { createSurvey,prizeEntries,schemaKey } from './survey.mjs';
 import { makeAppend } from './google.mjs';
-import { surveyCsv } from './admin-report.mjs';
+import { surveyCounts,surveyCsv } from './admin-report.mjs';
 import { createRecovery } from './recovery.mjs';
 import { drawWeighted,sponsorBranch,summarize } from './engine.mjs';
 
@@ -45,6 +45,41 @@ function submit(n,id=randomUUID()){
     consent:{consent_collect:'yes',consent_marketing:'no'}};
 }
 process.env.SURVEY_PREVIEW='yes';
+test('admin reconciles confirmed exclusions, pending reviews and the public comparison sample',()=>{
+  const rows=[
+    ['a','first@example.test','010-1234-5678','mfg'],
+    ['b',' FIRST@example.test ','+82 10 1234 5678','mfg'],
+    ['c','second@example.test','010-2222-3333','mfg'],
+    ['d','second@example.test','010 2222 3333','mfg'],
+    ['e','vendor@example.test','010-3333-4444','it_vendor'],
+    ['f','first@example.test','010-4444-5555','mfg'],
+    ['g','suspect@example.test','010-5555-6666','mfg']
+  ];
+  const common=new Map(),contact=new Map(),data={common:[],contacts:[]};
+  const schema=schemaKey(cfg);
+  for(const [index,[id,email,mobile,industry]] of rows.entries()){
+    const at=new Date(Date.UTC(2026,11,17,0,index)).toISOString(),request='common/'+id;
+    const record={schema,revision:cfg.revision,profile:{industry}};
+    const person={email,mobile,consent_collect:'yes'};
+    common.set(id,{id,request,at,record});
+    contact.set(id,person);
+    data.common.push([id,request,at,JSON.stringify(record)]);
+    data.contacts.push([id,request,at,JSON.stringify(person)]);
+  }
+  common.get('a').at='2026-12-17T01:00:00.000Z';
+  contact.set('a',{...contact.get('a'),mobile:'010-0000-9999'});
+  const result=surveyCounts({
+    common,contact,data,latest:cfg,configs:new Map([[cfg.revision,cfg]]),sponsor:new Map(),
+    comparisonExclusions:new Set(['d','g'])
+  },[['d','','검토 중'],['f','','검토 중'],['f','','참고'],['c','','참고']]);
+  assert.equal(result.common,7);
+  assert.equal(result.emailCount,4);
+  assert.deepEqual(result.quality,{
+    suspectExcluded:2,duplicatesExcluded:2,overlap:1,excludedTotal:3,valid:4,
+    review:{pending:1,reference:1},benchmark:4,benchmarkOutOfScope:1,benchmarkDuplicates:1
+  });
+});
+
 test('existing contact pairs block new browsers and old redo forms without exposing a result',async()=>{
   const legacy=memory(), form=submit(550);
   await createSurvey(legacy).submitSurvey([form]);

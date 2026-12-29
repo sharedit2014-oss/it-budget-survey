@@ -1,13 +1,52 @@
 import { createHmac } from 'node:crypto';
 import { normalizeEmail } from './recovery.mjs';
-import { sponsorTicketCount } from './survey.mjs';
+import { schemaKey, sponsorTicketCount } from './survey.mjs';
+import { canCompare, normalizedMobile } from './engine.mjs';
 
 function commonEntries(data) {
   return [...data.common].filter(([id,event]) => data.contact.get(id)?.consent_collect === 'yes'
     && data.configs.get(event.record.revision)?.settings.preview !== 'yes');
 }
 
-export function surveyCounts(data) {
+function duplicateSubmissions(data, common) {
+  const firstById = new Map(common.map(([id,event])=>[id,event]));
+  for(const [id,request,at] of data.data.common){
+    const first=firstById.get(id);
+    if(first&&Date.parse(at)<Date.parse(first.at))firstById.set(id,{request,at});
+  }
+  const contactsByRequest = new Map();
+  const firstRequests = new Set([...firstById.values()].map(event=>event.request));
+  for(const [,request,,json] of data.data.contacts){
+    if(!firstRequests.has(request)||contactsByRequest.has(request)||!json)continue;
+    contactsByRequest.set(request,JSON.parse(json));
+  }
+  const seen = new Set(), duplicates = new Set();
+  const ordered = [...firstById].sort(([,a],[,b])=>Date.parse(a.at)-Date.parse(b.at));
+  for(const [id,event] of ordered){
+    const contact=contactsByRequest.get(event.request);
+    const email=normalizeEmail(contact?.email);
+    const mobile=normalizedMobile(contact?.mobile);
+    if(!email||!mobile)continue;
+    const key=JSON.stringify([email,mobile]);
+    if(seen.has(key))duplicates.add(id);
+    seen.add(key);
+  }
+  return duplicates;
+}
+
+function reviewCounts(rows, eligibleIds) {
+  if(!rows)return null;
+  const pending=new Set(), reference=new Set();
+  for(const [id,,status] of rows){
+    if(!eligibleIds.has(id))continue;
+    if(status==='검토 중')pending.add(id);
+    if(status==='참고')reference.add(id);
+  }
+  for(const id of pending)reference.delete(id);
+  return {pending:pending.size,reference:reference.size};
+}
+
+export function surveyCounts(data, reviewRows=null) {
   const common=commonEntries(data);
   const emailCount=new Set(common.map(([id])=>normalizeEmail(data.contact.get(id).email)).filter(Boolean)).size;
   const counts=new Map(data.latest.sponsors.map(sponsor=>[sponsor.id,{name:sponsor.name,count:0}]));
@@ -24,7 +63,24 @@ export function surveyCounts(data) {
       counts.get(sponsorId).count++;
     }
   }
-  return {common:common.length,emailCount,sponsorParticipants,sponsors:[...counts.values()]};
+  const suspected=data.comparisonExclusions;
+  const duplicates=duplicateSubmissions(data,common);
+  const suspectExcluded=common.filter(([id])=>suspected.has(id)).length;
+  const overlap=[...duplicates].filter(id=>suspected.has(id)).length;
+  const excludedTotal=suspectExcluded+duplicates.size-overlap;
+  const eligibleIds=new Set(common.map(([id])=>id).filter(id=>!suspected.has(id)&&!duplicates.has(id)));
+  const schema=schemaKey(data.latest);
+  const benchmarkScope=[...data.common.values()].filter(event=>event.record.schema===schema&&!suspected.has(event.id));
+  const benchmark=benchmarkScope.filter(event=>canCompare(event.record));
+  return {
+    common:common.length,emailCount,sponsorParticipants,sponsors:[...counts.values()],
+    quality:{
+      suspectExcluded,duplicatesExcluded:duplicates.size,overlap,excludedTotal,valid:eligibleIds.size,
+      review:reviewCounts(reviewRows,eligibleIds),
+      benchmark:benchmark.length,benchmarkOutOfScope:benchmarkScope.length-benchmark.length,
+      benchmarkDuplicates:benchmark.filter(event=>duplicates.has(event.id)).length
+    }
+  };
 }
 
 const csvCell=value=>{
